@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Menu, Search, ShoppingBag, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { preloadRoute } from '../lib/routePreload';
 import { FLUID_SPRING_SNAPPY } from '../utils/fluidPhysics';
 import { ChLogo } from './ChLogo';
 
@@ -20,7 +21,7 @@ export function GlassNavbar() {
   const { cartCount, setSearchOpen, setCartOpen } = useStore();
 
   return (
-    <header className="fixed top-3 md:top-5 inset-x-0 z-50 flex flex-col items-center px-4 md:px-10 lg:px-12 pointer-events-none">
+    <header className="fixed top-[calc(0.75rem+env(safe-area-inset-top,0px))] md:top-5 inset-x-0 z-50 flex flex-col items-center px-4 md:px-10 lg:px-12 pointer-events-none">
       <nav
         aria-label="Navegación principal"
         className="liquid-glass-nav pointer-events-auto w-full max-w-[1600px] rounded-full px-3.5 md:px-8 py-1.5 md:py-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2"
@@ -45,6 +46,8 @@ export function GlassNavbar() {
             <li>
               <NavLink
                 to="/coleccion"
+                onMouseEnter={() => preloadRoute('/coleccion')}
+                onFocus={() => preloadRoute('/coleccion')}
                 className={({ isActive }) =>
                   `editorial-link inline-flex items-center min-h-[44px] text-[13px] font-medium tracking-[0.02em] transition-colors whitespace-nowrap ${
                     isActive ? 'text-[#D90429]' : 'text-[#121212] hover:text-[#D90429]'
@@ -59,6 +62,8 @@ export function GlassNavbar() {
             <li>
               <NavLink
                 to="/sobre-ch"
+                onMouseEnter={() => preloadRoute('/sobre-ch')}
+                onFocus={() => preloadRoute('/sobre-ch')}
                 className={({ isActive }) =>
                   `editorial-link inline-flex items-center min-h-[44px] text-[13px] font-medium tracking-[0.02em] transition-colors whitespace-nowrap ${
                     isActive ? 'text-[#D90429]' : 'text-[#121212] hover:text-[#D90429]'
@@ -92,6 +97,8 @@ export function GlassNavbar() {
         <div className="justify-self-end flex items-center gap-0.5 md:gap-4 lg:gap-6">
           <NavLink
             to="/retiros"
+            onMouseEnter={() => preloadRoute('/retiros')}
+            onFocus={() => preloadRoute('/retiros')}
             className={({ isActive }) =>
               `editorial-link hidden md:inline-flex items-center min-h-[44px] text-[13px] font-medium tracking-[0.02em] transition-colors whitespace-nowrap px-1 ${
                 isActive ? 'text-[#D90429]' : 'text-[#121212] hover:text-[#D90429]'
@@ -169,6 +176,8 @@ export function GlassNavbar() {
                 <li key={item.to}>
                   <Link
                     to={item.to}
+                    onMouseEnter={() => preloadRoute(item.to)}
+                    onFocus={() => preloadRoute(item.to)}
                     onClick={() => setMobileOpen(false)}
                     className="w-full min-h-[44px] flex items-center text-left text-[15px] font-medium text-[#121212] hover:text-[#D90429] transition-colors cursor-pointer"
                   >

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
@@ -22,30 +22,52 @@ export function FeaturedCarousel3D() {
   const navigate = useNavigate();
   const { priceMode } = useStore();
   const trackRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLElement | null)[]>([]);
+  const rafRef = useRef<number>(0);
   const dragState = useRef({ active: false, startX: 0, scrollLeft: 0, moved: false });
-  const [tilts, setTilts] = useState<number[]>(() => FEATURED_ITEMS.map(() => 0));
 
-  const updateTilts = useCallback(() => {
+  const applyTilts = useCallback(() => {
+    rafRef.current = 0;
     const el = trackRef.current;
-    if (!el || prefersReduced) return;
+    if (!el) return;
+    if (prefersReduced) {
+      for (const card of cardRefs.current) {
+        if (card) card.style.transform = '';
+      }
+      return;
+    }
+
     const rect = el.getBoundingClientRect();
     const center = rect.left + rect.width / 2;
-    const cards = Array.from(el.children) as HTMLElement[];
+    const halfSpan = Math.max(rect.width * 0.55, 1);
 
-    const next = cards.map((card) => {
+    for (const card of cardRefs.current) {
+      if (!card) continue;
       const cRect = card.getBoundingClientRect();
       const cardCenter = cRect.left + cRect.width / 2;
-      const normalized = (cardCenter - center) / Math.max(rect.width * 0.55, 1);
-      return Math.max(-1, Math.min(1, normalized));
-    });
-    setTilts(next);
+      const normalized = Math.max(-1, Math.min(1, (cardCenter - center) / halfSpan));
+      const rotateY = normalized * -9;
+      const scale = 1 - Math.abs(normalized) * 0.035;
+      card.style.transform = `rotateY(${rotateY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+    }
   }, [prefersReduced]);
 
+  const scheduleTilts = useCallback(() => {
+    if (rafRef.current) return;
+    rafRef.current = window.requestAnimationFrame(applyTilts);
+  }, [applyTilts]);
+
   useEffect(() => {
-    updateTilts();
-    window.addEventListener('resize', updateTilts, { passive: true });
-    return () => window.removeEventListener('resize', updateTilts);
-  }, [updateTilts]);
+    applyTilts();
+    window.addEventListener('resize', scheduleTilts, { passive: true });
+    return () => {
+      window.removeEventListener('resize', scheduleTilts);
+      if (rafRef.current) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
+    };
+  }, [applyTilts, scheduleTilts]);
 
   const scrollByStep = (dir: -1 | 1) => {
     const el = trackRef.current;
@@ -83,16 +105,16 @@ export function FeaturedCarousel3D() {
 
   return (
     <section
-      aria-label="Piezas destacadas"
+      aria-label="En movimiento y uso real"
       className="w-full py-20 md:py-28 bg-[#F6F4EF] overflow-hidden"
     >
       <div className="w-full px-6 md:px-10 lg:px-12 flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 md:mb-14">
         <div>
           <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#B80322] mb-3">
-            Edición destacada
+            En movimiento · Uso real
           </p>
           <h2 className="display-heading text-4xl sm:text-5xl md:text-6xl font-semibold text-[#121212]">
-            Piezas destacadas
+            Cómo se llevan y qué entra
           </h2>
         </div>
 
@@ -121,15 +143,15 @@ export function FeaturedCarousel3D() {
             className="editorial-link min-h-[44px] inline-flex items-center gap-1.5 text-[13px] font-medium text-[#121212] hover:text-[#D90429] transition-colors whitespace-nowrap"
           >
             <span>Ver todas</span>
-            <ArrowUpRight className="w-4 h-4" strokeWidth={1.6} />
+            <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={1.6} />
           </Link>
         </div>
       </div>
 
-      {/* Full-width draggable 3D-perspective track */}
+      {/* Full-width draggable 3D-perspective track driven via rAF without state re-renders */}
       <div
         ref={trackRef}
-        onScroll={updateTilts}
+        onScroll={scheduleTilts}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -139,20 +161,16 @@ export function FeaturedCarousel3D() {
         className="w-full px-6 md:px-10 lg:px-12 py-4 flex gap-6 md:gap-8 overflow-x-auto no-scrollbar snap-x snap-mandatory cursor-grab active:cursor-grabbing select-none"
       >
         {FEATURED_ITEMS.map((product, idx) => {
-          const offset = tilts[idx] ?? 0;
-          const rotateY = prefersReduced ? 0 : offset * -10;
-          const scale = prefersReduced ? 1 : 1 - Math.abs(offset) * 0.04;
           const activePrice =
             priceMode === 'transfer' ? product.transferPrice : product.listPrice;
 
           return (
             <article
               key={product.id}
-              style={{
-                transform: `rotateY(${rotateY}deg) scale(${scale})`,
-                transformStyle: 'preserve-3d',
-                transition: 'transform 160ms ease-out',
+              ref={(el) => {
+                cardRefs.current[idx] = el;
               }}
+              style={{ transformStyle: 'preserve-3d' }}
               className="group shrink-0 w-[76vw] sm:w-[46vw] md:w-[34vw] lg:w-[27vw] snap-center"
             >
               <button
@@ -163,29 +181,33 @@ export function FeaturedCarousel3D() {
                   navigate(`/coleccion/${product.slug}`);
                 }}
                 aria-label={`Ver ${product.name} (${product.brand})`}
-                className="block w-full aspect-[4/5] bg-[#EAE4DC] p-5 md:p-7 overflow-hidden relative cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#121212]"
+                className="block w-full aspect-[4/5] bg-[#EAE4DC] overflow-hidden relative cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#121212]"
               >
+                <img
+                  src={product.lifestyleImage}
+                  alt={`${product.name} en uso real`}
+                  width={750}
+                  height={1000}
+                  draggable={false}
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out [@media(hover:hover)]:group-hover:scale-[1.03]"
+                  loading="lazy"
+                  decoding="async"
+                />
+
                 <img
                   src={product.studioImage}
                   alt={`${product.name} vista estudio`}
                   width={750}
                   height={1000}
                   draggable={false}
-                  className="w-full h-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                  className="hidden [@media(hover:hover)]:block absolute inset-0 w-full h-full object-contain p-5 md:p-7 bg-[#EAE4DC] opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out"
                   loading="lazy"
                   decoding="async"
                 />
 
-                <img
-                  src={product.lifestyleImage}
-                  alt={`${product.name} en uso`}
-                  width={750}
-                  height={1000}
-                  draggable={false}
-                  className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out"
-                  loading="lazy"
-                  decoding="async"
-                />
+                <span className="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#F6F4EF]/92 text-[#121212] text-[10px] font-medium tracking-[0.06em] uppercase whitespace-nowrap">
+                  {product.capacityTag}
+                </span>
 
                 <AnimatePresence>
                   {priceMode === 'transfer' && (
@@ -194,7 +216,7 @@ export function FeaturedCarousel3D() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -4 }}
                       transition={{ duration: 0.2 }}
-                      className="tabular-nums absolute top-4 left-4 px-2.5 py-1 rounded-full bg-[#D90429] text-[#F6F4EF] text-[10px] font-semibold tracking-[0.08em] uppercase"
+                      className="tabular-nums absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#D90429] text-[#F6F4EF] text-[10px] font-semibold tracking-[0.08em] uppercase whitespace-nowrap"
                     >
                       15% OFF
                     </motion.span>
@@ -202,8 +224,8 @@ export function FeaturedCarousel3D() {
                 </AnimatePresence>
               </button>
 
-              <div className="pt-4 flex items-baseline justify-between gap-3">
-                <div className="min-w-0">
+              <div className="pt-4 flex items-start justify-between gap-4">
+                <div className="min-w-0 flex-1">
                   <p className="text-[11px] font-medium tracking-[0.12em] uppercase text-[#5A5550]">
                     {product.brand}
                   </p>
@@ -212,13 +234,13 @@ export function FeaturedCarousel3D() {
                     onClick={(e) => {
                       if (dragState.current.moved) e.preventDefault();
                     }}
-                    className="min-h-[44px] inline-flex items-center font-serif text-xl md:text-2xl text-[#121212] group-hover:text-[#D90429] transition-colors truncate"
+                    className="min-h-[44px] inline-flex items-center font-serif text-xl md:text-2xl leading-tight py-1 text-[#121212] hover:text-[#D90429] transition-colors"
                   >
                     {product.name}
                   </Link>
                 </div>
 
-                <div className="text-right shrink-0">
+                <div className="text-right shrink-0 pt-0.5">
                   <p className="tabular-nums text-base md:text-lg font-medium text-[#121212]">
                     {formatArs(activePrice)}
                   </p>

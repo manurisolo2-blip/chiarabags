@@ -1,19 +1,44 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion';
-import { CartDrawer, CartQuickCapsule } from '../components/CartDrawer';
+import { MotionConfig, motion, useReducedMotion } from 'framer-motion';
+import { CartQuickCapsule } from '../components/CartQuickCapsule';
 import { CustomCursor } from '../components/CustomCursor';
 import { FooterEspresso } from '../components/FooterEspresso';
 import { GlassNavbar } from '../components/GlassNavbar';
 import { Preloader } from '../components/Preloader';
-import { SearchOverlay } from '../components/SearchOverlay';
 import { SmoothScroll } from '../components/SmoothScroll';
+import { TabTitleManager } from '../components/TabTitleManager';
 import { StoreProvider, useStore } from '../context/StoreContext';
-import { ColeccionPage } from '../pages/ColeccionPage';
+import {
+  loadCartDrawer,
+  loadColeccionPage,
+  loadProductDetailPage,
+  loadRetirosPage,
+  loadSearchOverlay,
+  loadSobreChPage,
+} from '../lib/routePreload';
 import { HomePage } from '../pages/HomePage';
-import { ProductDetailPage } from '../pages/ProductDetailPage';
-import { RetirosPage } from '../pages/RetirosPage';
-import { SobreChPage } from '../pages/SobreChPage';
+
+const ColeccionPage = lazy(() =>
+  loadColeccionPage().then((m) => ({ default: m.ColeccionPage })),
+);
+const ProductDetailPage = lazy(() =>
+  loadProductDetailPage().then((m) => ({ default: m.ProductDetailPage })),
+);
+const SobreChPage = lazy(() =>
+  loadSobreChPage().then((m) => ({ default: m.SobreChPage })),
+);
+const RetirosPage = lazy(() =>
+  loadRetirosPage().then((m) => ({ default: m.RetirosPage })),
+);
+const CartDrawer = lazy(() =>
+  loadCartDrawer().then((m) => ({ default: m.CartDrawer })),
+);
+const SearchOverlay = lazy(() =>
+  loadSearchOverlay().then((m) => ({ default: m.SearchOverlay })),
+);
+
+const INTRO_SEEN_KEY = 'chiara:intro-seen';
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -49,14 +74,13 @@ function AnimatedRoutes() {
   const prefersReduced = useReducedMotion();
 
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={location.pathname}
-        initial={prefersReduced ? false : { opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
-        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-      >
+    <motion.div
+      key={location.pathname}
+      initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+    >
+      <Suspense fallback={<div className="min-h-[70vh] bg-[#F6F4EF]" />}>
         <Routes location={location}>
           <Route path="/" element={<HomePage />} />
           <Route path="/coleccion" element={<ColeccionPage />} />
@@ -65,23 +89,43 @@ function AnimatedRoutes() {
           <Route path="/retiros" element={<RetirosPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </motion.div>
-    </AnimatePresence>
+      </Suspense>
+    </motion.div>
   );
 }
 
 function AppShell() {
   const { cartOpen, searchOpen } = useStore();
+  const { pathname } = useLocation();
   const hasOverlayOpen = cartOpen || searchOpen;
+
+  const [showIntro] = useState<boolean>(() => {
+    try {
+      const seen = window.sessionStorage.getItem(INTRO_SEEN_KEY) === '1';
+      return !seen && pathname === '/';
+    } catch {
+      return pathname === '/';
+    }
+  });
+
+  useEffect(() => {
+    if (!showIntro) return;
+    try {
+      window.sessionStorage.setItem(INTRO_SEEN_KEY, '1');
+    } catch {
+      // Ignore storage errors
+    }
+  }, [showIntro]);
 
   return (
     <>
       <ScrollManager />
+      <TabTitleManager />
       <SmoothScroll paused={hasOverlayOpen} />
       <CustomCursor />
       <GlassNavbar />
-      {/* Preloader renders after GlassNavbar so its z-50 curtain paints above navigation without editing Preloader.tsx */}
-      <Preloader />
+      {/* Preloader renders on first Home visit of the session; file itself untouched */}
+      {showIntro && <Preloader />}
 
       <main className="w-full min-h-screen bg-[#F6F4EF]">
         <AnimatedRoutes />
@@ -89,8 +133,10 @@ function AppShell() {
 
       <FooterEspresso />
       <CartQuickCapsule hidden={hasOverlayOpen} />
-      <CartDrawer />
-      <SearchOverlay />
+      <Suspense fallback={null}>
+        <CartDrawer />
+        <SearchOverlay />
+      </Suspense>
     </>
   );
 }

@@ -21,7 +21,9 @@ export function SearchOverlay() {
   const prefersReduced = useReducedMotion();
   const navigate = useNavigate();
   const { searchOpen, setSearchOpen, priceMode } = useStore();
+  const modalRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const prevFocusRef = useRef<HTMLElement | null>(null);
   const [query, setQuery] = useState('');
   const [exitVelocity, setExitVelocity] = useState(0);
 
@@ -30,18 +32,39 @@ export function SearchOverlay() {
 
   useEffect(() => {
     if (searchOpen) {
+      prevFocusRef.current = document.activeElement as HTMLElement | null;
       setQuery('');
       dragY.set(0);
       setExitVelocity(0);
-      const timer = window.setTimeout(() => inputRef.current?.focus(), 80);
+      const timer = window.setTimeout(() => inputRef.current?.focus(), 60);
       return () => window.clearTimeout(timer);
+    } else if (prevFocusRef.current) {
+      prevFocusRef.current.focus();
+      prevFocusRef.current = null;
     }
   }, [searchOpen, dragY]);
 
   useEffect(() => {
     if (!searchOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSearchOpen(false);
+      if (e.key === 'Escape') {
+        setSearchOpen(false);
+        return;
+      }
+      if (e.key !== 'Tab' || !modalRef.current) return;
+      const focusables = Array.from(
+        modalRef.current.querySelectorAll<HTMLElement>('button, a, input, [tabindex]:not([tabindex="-1"])'),
+      ).filter((el) => !el.hasAttribute('disabled'));
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -58,7 +81,7 @@ export function SearchOverlay() {
   const normalized = query.trim().toLowerCase();
   const matches = normalized
     ? PRODUCTS.filter((item) =>
-        [item.name, item.brand, item.category, item.colorName, item.material]
+        [item.name, item.brand, item.category, item.colorName, item.material, item.capacityTag]
           .join(' ')
           .toLowerCase()
           .includes(normalized),
@@ -78,7 +101,7 @@ export function SearchOverlay() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.2 }}
             onClick={() => setSearchOpen(false)}
             className="fixed inset-0"
           >
@@ -89,6 +112,7 @@ export function SearchOverlay() {
           </motion.div>
 
           <motion.div
+            ref={modalRef}
             style={{ y: prefersReduced ? undefined : dragY, transformOrigin: 'top center' }}
             drag={prefersReduced ? false : 'y'}
             dragDirectionLock
@@ -98,7 +122,7 @@ export function SearchOverlay() {
             initial={
               prefersReduced
                 ? { opacity: 0 }
-                : { opacity: 0, y: -16, scale: 0.96, filter: 'blur(8px)' }
+                : { opacity: 0, y: -14, scale: 0.96, filter: 'blur(4px)' }
             }
             animate={
               prefersReduced
@@ -110,23 +134,31 @@ export function SearchOverlay() {
                 ? { opacity: 0 }
                 : {
                     opacity: 0,
-                    y: -18,
+                    y: -16,
                     scale: 0.96,
-                    filter: 'blur(8px)',
+                    filter: 'blur(4px)',
                     transition: withReleaseVelocity(exitVelocity, FLUID_SPRING_SNAPPY),
                   }
             }
-            transition={prefersReduced ? { duration: 0.18 } : FLUID_SPRING_SNAPPY}
-            className="relative z-10 w-full max-w-2xl bg-[#F6F4EF] p-6 md:p-8 shadow-2xl max-h-[78vh] flex flex-col"
+            transition={prefersReduced ? { duration: 0.16 } : FLUID_SPRING_SNAPPY}
+            className="relative z-10 w-full max-w-2xl bg-[#F6F4EF] p-6 md:p-8 shadow-2xl max-h-[78dvh] flex flex-col"
           >
             <div className="flex items-center gap-3 pb-4">
               <Search className="w-5 h-5 text-[#5A5550] shrink-0" strokeWidth={1.6} />
               <input
                 ref={inputRef}
                 type="search"
+                enterKeyHint="search"
                 aria-label="Buscar por modelo, marca o color"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && matches.length > 0) {
+                    e.preventDefault();
+                    setSearchOpen(false);
+                    navigate(`/coleccion/${matches[0].slug}`);
+                  }
+                }}
                 placeholder="Buscar por modelo, marca o color (ej. Bandolera, Gabriana, Nude)"
                 className="w-full bg-transparent text-base md:text-lg text-[#121212] placeholder:text-[#5A5550]/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#121212] rounded-sm py-1"
               />
@@ -167,7 +199,7 @@ export function SearchOverlay() {
                       />
                       <div className="flex-1 min-w-0">
                         <p className="text-[10px] font-medium tracking-[0.14em] uppercase text-[#5A5550]">
-                          {product.brand} · {product.category}
+                          {product.brand} · {product.capacityTag}
                         </p>
                         <p className="font-serif text-lg text-[#121212] group-hover:text-[#D90429] transition-colors truncate">
                           {product.name}

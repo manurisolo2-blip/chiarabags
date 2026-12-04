@@ -1,22 +1,15 @@
-import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { BRAND_INFO, buildWhatsAppLink } from '../data/products';
 import { ChLogo } from './ChLogo';
 
 export function FooterEspresso() {
-  const [email, setEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
-
-  const handleSubscribe = (e: FormEvent) => {
-    e.preventDefault();
-    if (!email.trim()) return;
-    setSubscribed(true);
-    setEmail('');
-  };
+  const alertsHref = buildWhatsAppLink(
+    'Hola Chiara! Quiero sumarme a los avisos cuando ingresen modelos nuevos a CH. Chiara Bags.',
+  );
 
   return (
-    <footer className="w-full bg-[#261A17] text-[#F6F4EF] pt-20 pb-24 md:pb-14 px-6 md:px-10 lg:px-12">
+    <footer className="w-full bg-[#261A17] text-[#F6F4EF] pt-20 pb-32 md:pb-24 px-6 md:px-10 lg:px-12">
       <div className="w-full">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-10 mb-16 md:mb-24">
           <div className="space-y-7 max-w-2xl">
@@ -30,36 +23,22 @@ export function FooterEspresso() {
 
           <div className="w-full max-w-sm">
             <p className="text-[11px] font-medium tracking-[0.16em] uppercase text-[#E6D3CE] mb-3">
-              Novedades de curaduría
+              Avisos de ingresos
             </p>
-            {subscribed ? (
-              <div className="flex items-center gap-2.5 text-sm text-[#E6D3CE] py-3">
-                <Check className="w-4 h-4 shrink-0 text-[#D90429]" strokeWidth={2} />
-                <span>Listo. Te avisamos cuando ingresen piezas nuevas a tienda.</span>
-              </div>
-            ) : (
-              <form onSubmit={handleSubscribe} className="flex items-center bg-[#F6F4EF]/10 rounded-full p-1.5">
-                <label htmlFor="newsletter-email" className="sr-only">
-                  Tu correo electrónico
-                </label>
-                <input
-                  id="newsletter-email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Tu email para recibir ingresos"
-                  className="flex-1 min-w-0 bg-transparent px-4 py-2 text-sm text-[#F6F4EF] placeholder:text-[#E6D3CE]/75 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6D3CE] rounded-full"
-                />
-                <button
-                  type="submit"
-                  aria-label="Suscribirse al newsletter"
-                  className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#F6F4EF] text-[#121212] hover:bg-[#D90429] hover:text-[#F6F4EF] transition-colors active:scale-[0.95] shrink-0 cursor-pointer"
-                >
-                  <ArrowRight className="w-4 h-4" strokeWidth={1.7} />
-                </button>
-              </form>
-            )}
+            <p className="text-sm text-[#E6D3CE]/85 leading-relaxed mb-5">
+              Te avisamos directo por WhatsApp cuando entra mercadería nueva o reposición de stock.
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={alertsHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[44px] inline-flex items-center gap-2 whitespace-nowrap px-6 py-2.5 rounded-full bg-[#F6F4EF] text-[#121212] text-[13px] font-medium tracking-[0.03em] hover:bg-[#D90429] hover:text-[#F6F4EF] transition-colors active:scale-[0.97]"
+              >
+                <span>Recibir ingresos por WhatsApp</span>
+                <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={1.7} />
+              </a>
+            </div>
           </div>
         </div>
 
@@ -67,25 +46,25 @@ export function FooterEspresso() {
           <nav aria-label="Navegación pie de página" className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
             <Link
               to="/coleccion"
-              className="min-h-[44px] inline-flex items-center py-2 text-[#F6F4EF]/90 hover:text-[#D90429] transition-colors"
+              className="min-h-[44px] inline-flex items-center whitespace-nowrap py-2 text-[#F6F4EF]/90 hover:text-[#D90429] transition-colors"
             >
               Colección
             </Link>
             <Link
               to="/sobre-ch"
-              className="min-h-[44px] inline-flex items-center py-2 text-[#F6F4EF]/90 hover:text-[#D90429] transition-colors"
+              className="min-h-[44px] inline-flex items-center whitespace-nowrap py-2 text-[#F6F4EF]/90 hover:text-[#D90429] transition-colors"
             >
               Sobre CH
             </Link>
             <Link
               to="/retiros"
-              className="min-h-[44px] inline-flex items-center py-2 text-[#F6F4EF]/90 hover:text-[#D90429] transition-colors"
+              className="min-h-[44px] inline-flex items-center whitespace-nowrap py-2 text-[#F6F4EF]/90 hover:text-[#D90429] transition-colors"
             >
               Retiros y envíos
             </Link>
             <Link
               to="/retiros#pedido-especial"
-              className="min-h-[44px] inline-flex items-center py-2 text-[#F6F4EF]/90 hover:text-[#D90429] transition-colors"
+              className="min-h-[44px] inline-flex items-center whitespace-nowrap py-2 text-[#F6F4EF]/90 hover:text-[#D90429] transition-colors"
             >
               Pedido Especial
             </Link>
@@ -96,13 +75,13 @@ export function FooterEspresso() {
               href={BRAND_INFO.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[44px] inline-flex items-center py-2 hover:text-[#F6F4EF] transition-colors"
+              className="min-h-[44px] inline-flex items-center whitespace-nowrap py-2 hover:text-[#F6F4EF] transition-colors"
             >
               Instagram {BRAND_INFO.instagram}
             </a>
             <a
               href={`mailto:${BRAND_INFO.email}`}
-              className="min-h-[44px] inline-flex items-center py-2 hover:text-[#F6F4EF] transition-colors"
+              className="min-h-[44px] inline-flex items-center whitespace-nowrap py-2 hover:text-[#F6F4EF] transition-colors"
             >
               {BRAND_INFO.email}
             </a>
@@ -110,7 +89,7 @@ export function FooterEspresso() {
               href={buildWhatsAppLink('Hola Chiara! Te escribo desde la web de CH. Chiara Bags.')}
               target="_blank"
               rel="noopener noreferrer"
-              className="tabular-nums min-h-[44px] inline-flex items-center py-2 hover:text-[#F6F4EF] transition-colors"
+              className="tabular-nums min-h-[44px] inline-flex items-center whitespace-nowrap py-2 hover:text-[#F6F4EF] transition-colors"
             >
               WhatsApp {BRAND_INFO.whatsappDisplay}
             </a>

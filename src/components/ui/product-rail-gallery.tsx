@@ -537,7 +537,7 @@ function SideArt({ uid, kind, color, trim }: { uid: string; kind: GarmentKind; c
 }
 
 function Photo({ src, alt, full }: { src: string; alt: string; full: boolean }) {
-  return <img src={src} alt={alt} draggable={false} className={`pointer-events-none absolute inset-x-0 bottom-0 size-auto w-full select-none object-contain object-top ${full ? "top-0 h-full" : "top-[8%] h-[92%]"}`} />;
+  return <img src={src} alt={alt} width={400} height={620} decoding="async" draggable={false} className={`pointer-events-none absolute inset-x-0 bottom-0 size-auto w-full select-none object-contain object-top ${full ? "top-0 h-full" : "top-[8%] h-[92%]"}`} />;
 }
 
 type Sim = {
@@ -1018,7 +1018,7 @@ export function ClothingRailHero({
           const kind = item.kind ?? "tee";
           const color = item.color ?? "var(--color-muted-foreground)";
           const trim = item.trim ?? mix(color, -0.12);
-          const turned = active === i;
+          const turned = size.carousel ? (active ?? live.current.carouselIndex) === i : active === i;
           const mask = item.image ? `url("${item.image}")` : silhouetteMask(kind, "front");
           const photoBox = hanger === "none" ? "inset-0" : "inset-x-0 bottom-0 top-[8%]";
           return (
@@ -1078,9 +1078,9 @@ export function ClothingRailHero({
       </div>
 
       {size.carousel && count > 1 && (
-        <div className="relative z-10 mt-1 flex justify-center gap-2" role="group" aria-label={labels.show}>
+        <div className="relative z-10 mt-1 flex justify-center gap-0" role="group" aria-label={labels.show}>
           {items.map((item, i) => (
-            <button key={item.id} type="button" aria-label={`${labels.show} ${item.name}`} aria-current={carouselIndex === i} onClick={() => { stop(); choose(i); }} className="min-w-[24px] min-h-[32px] flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer">
+            <button key={item.id} type="button" aria-label={`${labels.show} ${item.name}`} aria-current={carouselIndex === i} onClick={() => { stop(); choose(i); }} className="min-w-[44px] min-h-[44px] flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer">
               <span className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ${carouselIndex === i ? "w-6 bg-[#D90429]" : "w-1.5 bg-[#121212]/25 hover:bg-[#121212]/50"}`} />
             </button>
           ))}

@@ -119,10 +119,11 @@ export function PickupPoints() {
               <input
                 id="concierge-model"
                 type="text"
+                enterKeyHint="next"
                 value={modelIdea}
                 onChange={(e) => setModelIdea(e.target.value)}
                 placeholder="Ej. Bandolera mediana con correa ancha, tote para notebook..."
-                className="w-full bg-[#F6F4EF]/10 px-4 py-3.5 text-sm text-[#F6F4EF] placeholder:text-[#E6D3CE]/75 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6D3CE] focus:bg-[#F6F4EF]/15 transition-colors"
+                className="w-full bg-[#F6F4EF]/10 px-4 py-3.5 text-base md:text-sm text-[#F6F4EF] placeholder:text-[#E6D3CE]/75 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6D3CE] focus:bg-[#F6F4EF]/15 transition-colors"
               />
             </div>
 
@@ -137,10 +138,11 @@ export function PickupPoints() {
                 <input
                   id="concierge-color"
                   type="text"
+                  enterKeyHint="next"
                   value={colorOrSize}
                   onChange={(e) => setColorOrSize(e.target.value)}
                   placeholder="Negro, suela, bordo, natural..."
-                  className="w-full bg-[#F6F4EF]/10 px-4 py-3.5 text-sm text-[#F6F4EF] placeholder:text-[#E6D3CE]/75 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6D3CE] focus:bg-[#F6F4EF]/15 transition-colors"
+                  className="w-full bg-[#F6F4EF]/10 px-4 py-3.5 text-base md:text-sm text-[#F6F4EF] placeholder:text-[#E6D3CE]/75 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6D3CE] focus:bg-[#F6F4EF]/15 transition-colors"
                 />
               </div>
 
@@ -154,10 +156,11 @@ export function PickupPoints() {
                 <input
                   id="concierge-budget"
                   type="text"
+                  enterKeyHint="send"
                   value={budgetNote}
                   onChange={(e) => setBudgetNote(e.target.value)}
                   placeholder="Uso diario, regalo, hasta $70.000..."
-                  className="w-full bg-[#F6F4EF]/10 px-4 py-3.5 text-sm text-[#F6F4EF] placeholder:text-[#E6D3CE]/75 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6D3CE] focus:bg-[#F6F4EF]/15 transition-colors"
+                  className="w-full bg-[#F6F4EF]/10 px-4 py-3.5 text-base md:text-sm text-[#F6F4EF] placeholder:text-[#E6D3CE]/75 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6D3CE] focus:bg-[#F6F4EF]/15 transition-colors"
                 />
               </div>
             </div>
@@ -165,17 +168,17 @@ export function PickupPoints() {
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <button
                 type="submit"
-                className="min-h-[44px] inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#F6F4EF] text-[#121212] text-[13px] font-medium tracking-[0.04em] hover:bg-[#D90429] hover:text-[#F6F4EF] transition-colors active:scale-[0.98] cursor-pointer"
+                className="min-h-[44px] inline-flex items-center gap-2.5 whitespace-nowrap px-7 py-3.5 rounded-full bg-[#F6F4EF] text-[#121212] text-[13px] font-medium tracking-[0.04em] hover:bg-[#D90429] hover:text-[#F6F4EF] transition-colors active:scale-[0.98] cursor-pointer"
               >
                 <span>Hablar con Chiara por WhatsApp</span>
-                <ArrowUpRight className="w-4 h-4" strokeWidth={1.6} />
+                <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={1.6} />
               </button>
 
               <a
                 href={mailtoHref}
-                className="min-h-[44px] inline-flex items-center gap-2 px-4 py-3 text-[13px] text-[#E6D3CE] hover:text-[#F6F4EF] transition-colors"
+                className="min-h-[44px] inline-flex items-center gap-2 whitespace-nowrap px-4 py-3 text-[13px] text-[#E6D3CE] hover:text-[#F6F4EF] transition-colors"
               >
-                <Mail className="w-4 h-4" strokeWidth={1.6} />
+                <Mail className="w-4 h-4 shrink-0" strokeWidth={1.6} />
                 <span>Enviar por correo</span>
               </a>
             </div>

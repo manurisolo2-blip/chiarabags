@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -7,7 +7,7 @@ import {
   useTransform,
   type PanInfo,
 } from 'framer-motion';
-import { ArrowUpRight, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { ArrowUpRight, Minus, Plus, Trash2, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import {
   DeliveryOption,
@@ -16,71 +16,10 @@ import {
 } from '../data/products';
 import {
   FLUID_SPRING_DEFAULT,
-  FLUID_SPRING_SNAPPY,
   project,
+  triggerHaptic,
   withReleaseVelocity,
 } from '../utils/fluidPhysics';
-
-export function CartQuickCapsule({ hidden }: { hidden: boolean }) {
-  const prefersReduced = useReducedMotion();
-  const { cart, priceMode, setCartOpen } = useStore();
-  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const totalValue = cart.reduce(
-    (sum, item) =>
-      sum +
-      item.quantity *
-        (priceMode === 'transfer' ? item.product.transferPrice : item.product.listPrice),
-    0,
-  );
-
-  return (
-    <AnimatePresence>
-      {totalItems > 0 && !hidden && (
-        <motion.div
-          initial={
-            prefersReduced
-              ? { opacity: 0 }
-              : { opacity: 0, y: 18, scale: 0.94, filter: 'blur(6px)' }
-          }
-          animate={
-            prefersReduced
-              ? { opacity: 1 }
-              : { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
-          }
-          exit={
-            prefersReduced
-              ? { opacity: 0 }
-              : { opacity: 0, y: 14, scale: 0.94, filter: 'blur(6px)' }
-          }
-          transition={prefersReduced ? { duration: 0.18 } : FLUID_SPRING_SNAPPY}
-          style={{ transformOrigin: 'bottom right' }}
-          className="fixed bottom-4 right-4 md:bottom-5 md:right-5 z-40"
-        >
-          <button
-            type="button"
-            onClick={() => setCartOpen(true)}
-            className="liquid-glass-nav rounded-full pl-4 pr-2 py-2 min-h-[44px] flex items-center gap-3.5 text-[#121212] hover:scale-[1.01] active:scale-[0.97] transition-transform duration-100 ease-out cursor-pointer"
-          >
-            <span className="relative flex items-center justify-center">
-              <ShoppingBag className="w-4 h-4" strokeWidth={1.6} />
-              <span className="tabular-nums ml-1.5 text-xs font-semibold text-[#D90429]">
-                {totalItems}
-              </span>
-            </span>
-
-            <span className="tabular-nums text-xs md:text-[13px] font-medium">
-              {formatArs(totalValue)}
-            </span>
-
-            <span className="px-3.5 py-1.5 rounded-full bg-[#121212] text-[#F6F4EF] text-[11px] font-medium tracking-[0.06em] uppercase">
-              Ver bolsa
-            </span>
-          </button>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
 
 const DELIVERY_OPTIONS: DeliveryOption[] = [
   'Retiro Nueva Córdoba',
@@ -97,26 +36,53 @@ export function CartDrawer() {
     setCartOpen,
     priceMode,
     setPriceMode,
+    delivery,
+    setDelivery,
     updateQuantity,
     removeItem,
   } = useStore();
-  const [delivery, setDelivery] = useState<DeliveryOption>('Retiro Nueva Córdoba');
   const [exitVelocity, setExitVelocity] = useState(0);
+  const drawerRef = useRef<HTMLElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const prevFocusRef = useRef<HTMLElement | null>(null);
 
   const dragX = useMotionValue(0);
   const scrimOpacity = useTransform(dragX, [0, 340], [1, 0]);
 
   useEffect(() => {
     if (cartOpen) {
+      prevFocusRef.current = document.activeElement as HTMLElement | null;
       dragX.set(0);
       setExitVelocity(0);
+      const timer = window.setTimeout(() => closeBtnRef.current?.focus(), 60);
+      return () => window.clearTimeout(timer);
+    } else if (prevFocusRef.current) {
+      prevFocusRef.current.focus();
+      prevFocusRef.current = null;
     }
   }, [cartOpen, dragX]);
 
   useEffect(() => {
     if (!cartOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setCartOpen(false);
+      if (e.key === 'Escape') {
+        setCartOpen(false);
+        return;
+      }
+      if (e.key !== 'Tab' || !drawerRef.current) return;
+      const focusables = Array.from(
+        drawerRef.current.querySelectorAll<HTMLElement>('button, a, input, [tabindex]:not([tabindex="-1"])'),
+      ).filter((el) => !el.hasAttribute('disabled'));
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -125,6 +91,7 @@ export function CartDrawer() {
   const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     const projectedX = info.offset.x + project(info.velocity.x, 0.992);
     if (projectedX > 140 || info.offset.x > 120) {
+      triggerHaptic(10);
       setExitVelocity(info.velocity.x);
       setCartOpen(false);
     }
@@ -138,6 +105,7 @@ export function CartDrawer() {
     (sum, item) => sum + item.product.transferPrice * item.quantity,
     0,
   );
+  const transferSavings = Math.max(0, listSubtotal - transferSubtotal);
   const installmentAmount = Math.floor(listSubtotal / 3);
   const activeTotal = priceMode === 'transfer' ? transferSubtotal : listSubtotal;
 
@@ -192,6 +160,7 @@ export function CartDrawer() {
           </motion.div>
 
           <motion.aside
+            ref={drawerRef}
             style={{ x: prefersReduced ? undefined : dragX }}
             drag={prefersReduced ? false : 'x'}
             dragDirectionLock
@@ -209,7 +178,7 @@ export function CartDrawer() {
                   }
             }
             transition={prefersReduced ? { duration: 0.2 } : FLUID_SPRING_DEFAULT}
-            className="relative z-10 w-full max-w-md bg-[#F6F4EF] h-full flex flex-col shadow-2xl touch-pan-y"
+            className="relative z-10 w-full max-w-md bg-[#F6F4EF] border-l border-white/70 h-[100dvh] flex flex-col shadow-2xl touch-pan-y"
           >
             <div className="md:hidden flex justify-center pt-2.5 pb-0.5" aria-hidden="true">
               <span className="w-9 h-1 rounded-full bg-[#121212]/15" />
@@ -226,6 +195,7 @@ export function CartDrawer() {
               </div>
 
               <button
+                ref={closeBtnRef}
                 type="button"
                 onClick={() => setCartOpen(false)}
                 aria-label="Cerrar bolsa"
@@ -373,9 +343,9 @@ export function CartDrawer() {
             </div>
 
             {cart.length > 0 && (
-              <div className="p-6 bg-[#EAE4DC] space-y-4">
+              <div className="px-6 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] bg-[#EAE4DC] space-y-4">
                 <div className="space-y-1.5">
-                  <div className="flex items-baseline justify-between">
+                  <div className="flex items-baseline justify-between gap-2">
                     <span
                       className={`text-xs font-medium uppercase tracking-[0.08em] ${
                         priceMode === 'transfer' ? 'text-[#B80322]' : 'text-[#121212]'
@@ -394,12 +364,14 @@ export function CartDrawer() {
                     </span>
                   </div>
 
-                  <div className="flex items-baseline justify-between text-xs text-[#5A5550]">
+                  <div className="flex items-baseline justify-between gap-2 text-xs text-[#5A5550]">
                     {priceMode === 'transfer' ? (
                       <>
-                        <span>Precio lista (o 3 cuotas s/i de {formatArs(installmentAmount)})</span>
-                        <span className="tabular-nums font-medium text-[#121212]">
-                          {formatArs(listSubtotal)}
+                        <span className="tabular-nums font-medium text-[#B80322]">
+                          Ahorrás {formatArs(transferSavings)} por transferencia
+                        </span>
+                        <span className="tabular-nums text-[#5A5550]">
+                          Lista {formatArs(listSubtotal)}
                         </span>
                       </>
                     ) : (
@@ -419,10 +391,10 @@ export function CartDrawer() {
                   href={whatsappCheckoutHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#121212] text-[#F6F4EF] text-[13px] font-medium tracking-[0.04em] hover:bg-[#D90429] transition-[transform,colors] duration-100 ease-out active:scale-[0.97]"
+                  className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 whitespace-nowrap px-6 py-3.5 rounded-full bg-[#121212] text-[#F6F4EF] text-[13px] font-medium tracking-[0.04em] hover:bg-[#D90429] transition-[transform,colors] duration-100 ease-out active:scale-[0.97]"
                 >
                   <span>Finalizar pedido por WhatsApp</span>
-                  <ArrowUpRight className="w-4 h-4" strokeWidth={1.6} />
+                  <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={1.6} />
                 </a>
               </div>
             )}

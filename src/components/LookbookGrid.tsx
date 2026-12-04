@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
@@ -54,6 +55,16 @@ export function LookbookGrid({
   onPriceModeChange,
 }: LookbookGridProps) {
   const prefersReduced = useReducedMotion();
+  const [flippedIds, setFlippedIds] = useState<Set<string>>(() => new Set());
+
+  const toggleLifestyle = (productId: string) => {
+    setFlippedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(productId)) next.delete(productId);
+      else next.add(productId);
+      return next;
+    });
+  };
 
   const filteredProducts =
     activeCategory === 'Todas'
@@ -66,7 +77,7 @@ export function LookbookGrid({
       aria-label="Catálogo curado"
       className="w-full px-6 md:px-10 lg:px-12 pb-24"
     >
-      {/* Integrated non-sticky header controls (no double floating bar, never overlaps product photos or badges) */}
+      {/* Integrated non-sticky header controls */}
       <div className="mb-12 md:mb-16 flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-[#EAE4DC]/65 rounded-[28px] xl:rounded-full px-3.5 py-2.5">
         <div
           role="group"
@@ -123,15 +134,15 @@ export function LookbookGrid({
           <div className="flex flex-wrap items-center gap-4">
             <Link
               to="/retiros#pedido-especial"
-              className="min-h-[44px] inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#121212] text-[#F6F4EF] text-xs font-medium tracking-[0.06em] uppercase hover:bg-[#D90429] transition-colors active:scale-[0.97]"
+              className="min-h-[44px] inline-flex items-center gap-2 whitespace-nowrap px-6 py-3 rounded-full bg-[#121212] text-[#F6F4EF] text-xs font-medium tracking-[0.06em] uppercase hover:bg-[#D90429] transition-colors active:scale-[0.97]"
             >
               <span>Pedir búsqueda a Chiara</span>
-              <ArrowUpRight className="w-4 h-4" strokeWidth={1.6} />
+              <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={1.6} />
             </Link>
             <button
               type="button"
               onClick={() => onCategoryChange('Todas')}
-              className="min-h-[44px] inline-flex items-center text-xs font-medium tracking-[0.06em] uppercase text-[#5A5550] hover:text-[#D90429] px-3 py-2 cursor-pointer"
+              className="min-h-[44px] inline-flex items-center whitespace-nowrap text-xs font-medium tracking-[0.06em] uppercase text-[#5A5550] hover:text-[#D90429] px-3 py-2 cursor-pointer"
             >
               Ver todo el catálogo
             </button>
@@ -143,6 +154,7 @@ export function LookbookGrid({
             const { colClass, aspectClass } = getLayoutClasses(index, filteredProducts.length);
             const activePrice =
               priceMode === 'transfer' ? product.transferPrice : product.listPrice;
+            const isFlipped = flippedIds.has(product.id);
 
             return (
               <motion.article
@@ -154,52 +166,78 @@ export function LookbookGrid({
                 transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
                 className={`${colClass} group`}
               >
-                <Link
-                  to={`/coleccion/${product.slug}`}
-                  data-cursor="VER PIEZA"
-                  aria-label={`Ver detalles de ${product.name} (${product.brand})`}
-                  className={`block w-full text-left relative bg-[#EAE4DC] p-5 sm:p-7 overflow-hidden ${aspectClass} focus:outline-none focus-visible:ring-2 focus-visible:ring-[#121212]`}
-                >
-                  <img
-                    src={product.studioImage}
-                    alt={`${product.name} de ${product.brand} vista estudio`}
-                    width={750}
-                    height={1000}
-                    className="w-full h-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                    loading="lazy"
-                    decoding="async"
-                  />
+                <div className={`relative bg-[#EAE4DC] overflow-hidden ${aspectClass}`}>
+                  <Link
+                    to={`/coleccion/${product.slug}`}
+                    data-cursor="VER PIEZA"
+                    aria-label={`Ver detalles de ${product.name} (${product.brand})`}
+                    className="block w-full h-full p-5 sm:p-7 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#121212]"
+                  >
+                    <img
+                      src={product.studioImage}
+                      alt={`${product.name} de ${product.brand} vista estudio`}
+                      width={750}
+                      height={1000}
+                      className={`w-full h-full object-contain transition-[transform,opacity] duration-500 ease-out [@media(hover:hover)]:group-hover:scale-[1.03] [@media(hover:hover)]:group-hover:opacity-0 ${
+                        isFlipped ? 'opacity-0' : 'opacity-100'
+                      }`}
+                      loading="lazy"
+                      decoding="async"
+                    />
 
-                  <img
-                    src={product.lifestyleImage}
-                    alt={`${product.name} en uso real`}
-                    width={750}
-                    height={1000}
-                    className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out"
-                    loading="lazy"
-                    decoding="async"
-                  />
+                    <img
+                      src={product.lifestyleImage}
+                      alt={`${product.name} en uso real`}
+                      width={750}
+                      height={1000}
+                      className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ease-out [@media(hover:hover)]:group-hover:opacity-100 ${
+                        isFlipped ? 'opacity-100' : 'opacity-0'
+                      }`}
+                      loading="lazy"
+                      decoding="async"
+                    />
 
-                  <AnimatePresence>
-                    {priceMode === 'transfer' && (
-                      <motion.span
-                        initial={{ opacity: 0, y: -4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.2 }}
-                        className="tabular-nums absolute top-4 left-4 px-2.5 py-1 rounded-full bg-[#D90429] text-[#F6F4EF] text-[10px] font-semibold tracking-[0.08em] uppercase"
-                      >
-                        15% OFF
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                </Link>
+                    <AnimatePresence>
+                      {priceMode === 'transfer' && (
+                        <motion.span
+                          initial={{ opacity: 0, y: -4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{ duration: 0.2 }}
+                          className="tabular-nums absolute top-4 left-4 z-10 px-2.5 py-1 rounded-full bg-[#D90429] text-[#F6F4EF] text-[10px] font-semibold tracking-[0.08em] uppercase whitespace-nowrap"
+                        >
+                          15% OFF
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+                  </Link>
+
+                  <button
+                    type="button"
+                    aria-pressed={isFlipped}
+                    onClick={() => toggleLifestyle(product.id)}
+                    aria-label={
+                      isFlipped
+                        ? `Ver foto de estudio de ${product.name}`
+                        : `Ver foto en uso de ${product.name}`
+                    }
+                    className="lg:hidden inline-flex items-center justify-center absolute bottom-3 right-3 z-10 min-w-[44px] min-h-[44px] px-3.5 rounded-full bg-[#F6F4EF]/92 text-[#121212] text-[10px] font-semibold tracking-[0.08em] uppercase whitespace-nowrap shadow-sm active:scale-[0.95] cursor-pointer"
+                  >
+                    {isFlipped ? 'Estudio' : 'En uso'}
+                  </button>
+                </div>
 
                 <div className="pt-4 flex items-baseline justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-1">
                       <span className="text-[11px] font-medium tracking-[0.12em] uppercase text-[#5A5550]">
                         {product.brand}
+                      </span>
+                      <span aria-hidden="true" className="text-[#5A5550]/60 text-[11px]">
+                        ·
+                      </span>
+                      <span className="text-[11px] font-normal text-[#5A5550]">
+                        {product.capacityTag}
                       </span>
                       {product.linkedVariantId && (
                         <span

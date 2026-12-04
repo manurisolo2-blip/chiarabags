@@ -62,3 +62,16 @@ export function withReleaseVelocity(
     velocity,
   };
 }
+
+/**
+ * Causal micro-haptic pulse on meaningful commits/toggles for supported mobile devices.
+ */
+export function triggerHaptic(durationMs = 8): void {
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(durationMs);
+    }
+  } catch {
+    // Ignore when blocked by browser privacy or desktop platforms
+  }
+}

@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import sobreChiara1Img from '../assets/images/lifestyle/sobre-chiara-1.jpg';
-import sobreChiara2Img from '../assets/images/lifestyle/sobre-chiara-2.jpg';
+import sobreChiara1Img from '../assets/images/lifestyle/sobre-chiara-1.webp';
+import sobreChiara2Img from '../assets/images/lifestyle/sobre-chiara-2.webp';
 import { BRAND_INFO, CURATED_BRANDS } from '../data/products';
 
 export function AboutChiara() {

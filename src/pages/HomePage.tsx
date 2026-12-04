@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
-import sobreChiara1Img from '../assets/images/lifestyle/sobre-chiara-1.jpg';
+import { ArrowUpRight, MapPin, ShieldCheck, Truck } from 'lucide-react';
+import sobreChiara1Img from '../assets/images/lifestyle/sobre-chiara-1.webp';
 import { FeaturedCarousel3D } from '../components/FeaturedCarousel3D';
 import { ChiaraBagRail } from '../components/ChiaraBagRail';
 import { BRAND_INFO, CURATED_BRANDS } from '../data/products';
@@ -11,6 +11,72 @@ export function HomePage() {
       <ChiaraBagRail />
 
       <FeaturedCarousel3D />
+
+      {/* Compact Córdoba Pickup & Payment Trust Strip */}
+      <section
+        aria-label="Logística en Córdoba y medios de pago"
+        className="w-full px-6 md:px-10 lg:px-12 py-12 md:py-16 bg-[#EAE4DC]"
+      >
+        <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10 items-start">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 text-[#B80322]">
+              <MapPin className="w-4 h-4 shrink-0" strokeWidth={1.7} />
+              <span className="text-[11px] font-medium tracking-[0.14em] uppercase">
+                Nueva Córdoba
+              </span>
+            </div>
+            <p className="font-serif text-xl text-[#121212]">Retiro coordinado en el día</p>
+            <p className="text-xs text-[#5A5550] leading-relaxed">
+              Podés probarte el modelo en punto céntrico antes de llevarlo.
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 text-[#B80322]">
+              <MapPin className="w-4 h-4 shrink-0" strokeWidth={1.7} />
+              <span className="text-[11px] font-medium tracking-[0.14em] uppercase">
+                Arroyito &amp; Río Tercero
+              </span>
+            </div>
+            <p className="font-serif text-xl text-[#121212]">Entregas personales sin cargo</p>
+            <p className="text-xs text-[#5A5550] leading-relaxed">
+              Coordinamos día y horario fijo todas las semanas.
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 text-[#121212]">
+              <Truck className="w-4 h-4 shrink-0" strokeWidth={1.6} />
+              <span className="text-[11px] font-medium tracking-[0.14em] uppercase">
+                Todo el país
+              </span>
+            </div>
+            <p className="font-serif text-xl text-[#121212]">Envíos embalados con seguimiento</p>
+            <p className="text-xs text-[#5A5550] leading-relaxed">
+              Despacho rápido por correo o encomienda a cualquier provincia.
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-[#121212]">
+              <ShieldCheck className="w-4 h-4 shrink-0 text-[#B80322]" strokeWidth={1.7} />
+              <span className="text-[11px] font-medium tracking-[0.14em] uppercase text-[#B80322]">
+                15% OFF · 3 cuotas s/i
+              </span>
+            </div>
+            <p className="text-xs text-[#5A5550] leading-relaxed">
+              Elegí entre descuento por transferencia o 3 cuotas sin interés en toda la tienda.
+            </p>
+            <Link
+              to="/retiros"
+              className="editorial-link min-h-[44px] inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium text-[#121212] hover:text-[#D90429] transition-colors"
+            >
+              <span>Ver retiros y pedido especial</span>
+              <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={1.6} />
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* Editorial Curaduría Preview */}
       <section
@@ -50,15 +116,15 @@ export function HomePage() {
             <div className="flex flex-wrap items-center gap-5">
               <Link
                 to="/sobre-ch"
-                className="min-h-[44px] inline-flex items-center gap-2.5 px-7 py-3 rounded-full bg-[#121212] text-[#F6F4EF] text-[13px] font-medium tracking-[0.04em] hover:bg-[#D90429] transition-colors active:scale-[0.97]"
+                className="min-h-[44px] inline-flex items-center gap-2.5 whitespace-nowrap px-7 py-3 rounded-full bg-[#121212] text-[#F6F4EF] text-[13px] font-medium tracking-[0.04em] hover:bg-[#D90429] transition-colors active:scale-[0.97]"
               >
                 <span>Leer historia completa</span>
-                <ArrowUpRight className="w-4 h-4" strokeWidth={1.6} />
+                <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={1.6} />
               </Link>
 
               <Link
                 to="/retiros"
-                className="editorial-link min-h-[44px] inline-flex items-center text-[13px] font-medium text-[#121212] hover:text-[#D90429] transition-colors"
+                className="editorial-link min-h-[44px] inline-flex items-center whitespace-nowrap text-[13px] font-medium text-[#121212] hover:text-[#D90429] transition-colors"
               >
                 Retiros en Córdoba &amp; envíos
               </Link>

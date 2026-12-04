@@ -11,13 +11,13 @@ import {
 } from '@/data/products';
 
 const RAIL_CUTOUTS: Record<string, string> = {
-  'bandolera-nala': '/bags/rail/bandolera-nala.png',
-  'portacelular-mare-xl-natural': '/bags/rail/portacelular-mare-xl.png',
-  'cartera-dalk': '/bags/rail/cartera-dalk.png',
-  'bolso-adele-negro': '/bags/rail/bolso-adele-negro.png',
-  'bandolera-tuner': '/bags/rail/bandolera-tuner.png',
-  'sobre-felipa-negro': '/bags/rail/sobre-felipa-negro.png',
-  'sobre-felipa-nude': '/bags/rail/sobre-felipa-nude.png',
+  'bandolera-nala': '/bags/rail/bandolera-nala.webp',
+  'portacelular-mare-xl-natural': '/bags/rail/portacelular-mare-xl.webp',
+  'cartera-dalk': '/bags/rail/cartera-dalk.webp',
+  'bolso-adele-negro': '/bags/rail/bolso-adele-negro.webp',
+  'bandolera-tuner': '/bags/rail/bandolera-tuner.webp',
+  'sobre-felipa-negro': '/bags/rail/sobre-felipa-negro.webp',
+  'sobre-felipa-nude': '/bags/rail/sobre-felipa-nude.webp',
 };
 
 function toRailItem(product: Product, priceMode: 'transfer' | 'list'): RailGarment {
@@ -84,14 +84,14 @@ export function ChiaraBagRail() {
           <Link
             to="/coleccion"
             data-cursor="EXPLORAR"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#121212] px-6 py-2.5 text-sm font-medium text-[#F6F4EF] transition-colors hover:bg-[#D90429]"
+            className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full bg-[#121212] px-6 py-2.5 text-sm font-medium text-[#F6F4EF] transition-colors hover:bg-[#D90429]"
           >
             <span>Explorar colección completa</span>
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           </Link>
           <Link
             to="/retiros#pedido-especial"
-            className="inline-flex min-h-[44px] items-center rounded-full px-5 py-2.5 text-sm font-medium text-[#121212] underline decoration-[#121212]/30 underline-offset-4 transition-colors hover:text-[#D90429] hover:decoration-[#D90429]"
+            className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium text-[#121212] underline decoration-[#121212]/30 underline-offset-4 transition-colors hover:text-[#D90429] hover:decoration-[#D90429]"
           >
             Pedido especial y retiros
           </Link>
