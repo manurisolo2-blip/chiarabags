@@ -37,7 +37,7 @@ export function CartQuickCapsule({ hidden }: { hidden: boolean }) {
           }
           transition={prefersReduced ? { duration: 0.16 } : FLUID_SPRING_SNAPPY}
           style={{ transformOrigin: 'bottom right' }}
-          className={`${stickyBuyBarActive ? 'hidden lg:block ' : ''}fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] right-4 md:bottom-5 md:right-5 z-40`}
+          className={`${stickyBuyBarActive ? 'hidden lg:block ' : 'hidden md:block '}fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] right-4 md:bottom-5 md:right-5 z-40`}
         >
           <button
             type="button"

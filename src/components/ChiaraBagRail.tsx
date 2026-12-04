@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { ClothingRailHero, type RailGarment } from '@/components/ui/product-rail-gallery';
 import { useStore } from '@/context/StoreContext';
 import {
@@ -9,6 +9,7 @@ import {
   formatArs,
   type Product,
 } from '@/data/products';
+import { scrollToSection } from './SmoothScroll';
 
 const RAIL_CUTOUTS: Record<string, string> = {
   'bandolera-nala': '/bags/rail/bandolera-nala.webp',
@@ -64,7 +65,7 @@ export function ChiaraBagRail() {
       showSHook
       autoplay={false}
       headingAs="h1"
-      eyebrow="CH. CHIARA · 15% OFF TRANSFERENCIA · 3 CUOTAS SIN INTERÉS"
+      eyebrow="CATÁLOGO CURADO · 7 PIEZAS · 15% OFF TRANSFERENCIA · 3 CUOTAS SIN INTERÉS"
       heading="Tu próxima cartera de todos los días"
       caption="Pasá el cursor sobre una cartera para verla de frente, deslizá el barral o hacé clic para verla en detalle."
       labels={{
@@ -78,17 +79,18 @@ export function ChiaraBagRail() {
           navigate(item.detailHref);
         }
       }}
-      className="min-h-[92svh] w-full bg-[#F6F4EF] pt-24 text-[#121212] md:pt-28"
+      className="min-h-[82svh] w-full bg-[#F6F4EF] pt-24 text-[#121212] md:pt-28"
       action={
         <div className="flex flex-wrap items-center justify-center gap-3">
-          <Link
-            to="/coleccion"
+          <button
+            type="button"
+            onClick={() => scrollToSection('coleccion')}
             data-cursor="EXPLORAR"
-            className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full bg-[#121212] px-6 py-2.5 text-sm font-medium text-[#F6F4EF] transition-colors hover:bg-[#D90429]"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-full bg-[#121212] px-6 py-2.5 text-sm font-medium text-[#F6F4EF] transition-colors hover:bg-[#D90429]"
           >
-            <span>Explorar colección completa</span>
-            <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-          </Link>
+            <span>Ver grilla y filtros</span>
+            <ArrowDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </button>
           <Link
             to="/retiros#pedido-especial"
             className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium text-[#121212] underline decoration-[#121212]/30 underline-offset-4 transition-colors hover:text-[#D90429] hover:decoration-[#D90429]"

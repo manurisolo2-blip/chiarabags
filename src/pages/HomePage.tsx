@@ -2,13 +2,13 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, MapPin, ShieldCheck, Truck } from 'lucide-react';
 import sobreChiara1Img from '../assets/images/lifestyle/sobre-chiara-1.webp';
 import { FeaturedCarousel3D } from '../components/FeaturedCarousel3D';
-import { ChiaraBagRail } from '../components/ChiaraBagRail';
+import { ChiaraPendulumHero } from '../components/ChiaraPendulumHero';
 import { BRAND_INFO, CURATED_BRANDS } from '../data/products';
 
 export function HomePage() {
   return (
     <>
-      <ChiaraBagRail />
+      <ChiaraPendulumHero />
 
       <FeaturedCarousel3D />
 

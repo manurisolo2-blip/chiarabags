@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Menu, Search, ShoppingBag, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
@@ -18,13 +18,49 @@ const MOBILE_LINKS = [
 export function GlassNavbar() {
   const prefersReduced = useReducedMotion();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { pathname } = useLocation();
+  const [scrolledPastHero, setScrolledPastHero] = useState(false);
   const { cartCount, setSearchOpen, setCartOpen } = useStore();
 
+  useEffect(() => {
+    if (pathname !== '/') {
+      setScrolledPastHero(false);
+      return;
+    }
+
+    const updateScroll = () => {
+      setScrolledPastHero(window.scrollY > window.innerHeight * 0.78);
+    };
+
+    updateScroll();
+    window.addEventListener('scroll', updateScroll, { passive: true });
+    window.addEventListener('resize', updateScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateScroll);
+      window.removeEventListener('resize', updateScroll);
+    };
+  }, [pathname]);
+
+  const showNav = pathname !== '/' || scrolledPastHero;
+
+  useEffect(() => {
+    if (!showNav) {
+      setMobileOpen(false);
+    }
+  }, [showNav]);
+
   return (
-    <header className="fixed top-[calc(0.75rem+env(safe-area-inset-top,0px))] md:top-5 inset-x-0 z-50 flex flex-col items-center px-4 md:px-10 lg:px-12 pointer-events-none">
+    <header
+      aria-hidden={!showNav}
+      className={`fixed top-[calc(0.75rem+env(safe-area-inset-top,0px))] md:top-5 inset-x-0 z-50 flex flex-col items-center px-4 md:px-10 lg:px-12 pointer-events-none transition-[opacity,transform] duration-300 ${
+        showNav ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
+      }`}
+    >
       <nav
         aria-label="Navegación principal"
-        className="liquid-glass-nav pointer-events-auto w-full max-w-[1600px] rounded-full px-3.5 md:px-8 py-1.5 md:py-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2"
+        className={`liquid-glass-nav w-full max-w-[1600px] rounded-full px-3.5 md:px-8 py-1.5 md:py-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2 ${
+          showNav ? 'pointer-events-auto' : 'pointer-events-none'
+        }`}
       >
         {/* Left zone: Colección & Sobre CH on desktop, menu toggle on mobile */}
         <div className="justify-self-start flex items-center">
