@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { PRODUCTS, Product, formatArs } from '../data/products';
+import { LiquidGlass } from './ui/liquid-glass';
 
 const FEATURED_SLUGS = [
   'bandolera-nala',
@@ -150,7 +151,7 @@ export function FeaturedCarousel3D() {
               type="button"
               onClick={() => scrollByStep(-1)}
               aria-label="Pieza anterior"
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-[#EAE4DC] text-[#121212] hover:bg-[#121212] hover:text-[#F6F4EF] transition-colors active:scale-[0.94] cursor-pointer"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full liquid-glass text-[#121212] hover:bg-[#121212] hover:text-[#F6F4EF] transition-colors active:scale-[0.94] cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" strokeWidth={1.7} />
             </button>
@@ -158,7 +159,7 @@ export function FeaturedCarousel3D() {
               type="button"
               onClick={() => scrollByStep(1)}
               aria-label="Pieza siguiente"
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-[#EAE4DC] text-[#121212] hover:bg-[#121212] hover:text-[#F6F4EF] transition-colors active:scale-[0.94] cursor-pointer"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full liquid-glass text-[#121212] hover:bg-[#121212] hover:text-[#F6F4EF] transition-colors active:scale-[0.94] cursor-pointer"
             >
               <ArrowRight className="w-4 h-4" strokeWidth={1.7} />
             </button>
@@ -231,9 +232,15 @@ export function FeaturedCarousel3D() {
                   decoding="async"
                 />
 
-                <span className="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#F6F4EF]/92 text-[#121212] text-[10px] font-medium tracking-[0.06em] uppercase whitespace-nowrap">
+                <LiquidGlass
+                  as="span"
+                  variant="subtle"
+                  tone="light"
+                  interactive={false}
+                  className="!absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full text-[#121212] text-[10px] font-medium tracking-[0.06em] uppercase whitespace-nowrap"
+                >
                   {product.capacityTag}
-                </span>
+                </LiquidGlass>
 
                 <AnimatePresence>
                   {priceMode === 'transfer' && (

@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { ArrowUpRight, Mail, MapPin, Truck } from 'lucide-react';
 import { BRAND_INFO, PICKUP_POINTS, buildWhatsAppLink } from '../data/products';
+import { LiquidGlass } from './ui/liquid-glass';
 
 export function PickupPoints() {
   const [modelIdea, setModelIdea] = useState('');
@@ -67,7 +68,7 @@ export function PickupPoints() {
               </div>
             ))}
 
-            <div className="space-y-2.5 bg-[#EAE4DC] p-6">
+            <LiquidGlass variant="panel" tone="light" className="rounded-2xl p-6 space-y-2.5">
               <div className="flex items-center gap-2 text-[#121212]">
                 <Truck className="w-4 h-4 shrink-0" strokeWidth={1.6} />
                 <span className="text-[11px] font-medium tracking-[0.14em] uppercase">
@@ -78,7 +79,7 @@ export function PickupPoints() {
               <p className="text-sm text-[#5A5550] leading-relaxed">
                 Despacho embalado con código de seguimiento hacia cualquier provincia de Argentina.
               </p>
-            </div>
+            </LiquidGlass>
           </div>
         </div>
       </section>
@@ -104,11 +105,12 @@ export function PickupPoints() {
             </p>
           </div>
 
-          <form
-            onSubmit={handleSubmitWhatsApp}
-            className="lg:col-span-6 space-y-6 max-w-xl"
-            aria-label="Formulario de búsqueda a pedido con Chiara"
-          >
+          <LiquidGlass variant="panel" tone="dark" className="lg:col-span-6 rounded-3xl p-6 md:p-8 max-w-xl">
+            <form
+              onSubmit={handleSubmitWhatsApp}
+              className="space-y-6"
+              aria-label="Formulario de búsqueda a pedido con Chiara"
+            >
             <div>
               <label
                 htmlFor="concierge-model"
@@ -182,7 +184,8 @@ export function PickupPoints() {
                 <span>Enviar por correo</span>
               </a>
             </div>
-          </form>
+            </form>
+          </LiquidGlass>
         </div>
       </section>
     </div>

@@ -6,6 +6,7 @@ import { useStore } from '../context/StoreContext';
 import { preloadRoute } from '../lib/routePreload';
 import { FLUID_SPRING_SNAPPY } from '../utils/fluidPhysics';
 import { ChLogo } from './ChLogo';
+import { LiquidGlass } from './ui/liquid-glass';
 
 const MOBILE_LINKS = [
   { label: 'Inicio', to: '/' },
@@ -57,9 +58,12 @@ export function GlassNavbar() {
         showNav ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
       }`}
     >
-      <nav
+      <LiquidGlass
+        as="nav"
+        variant="pill"
+        tone="light"
         aria-label="Navegación principal"
-        className={`liquid-glass-nav w-full max-w-[1600px] rounded-full px-3.5 md:px-8 py-1.5 md:py-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2 ${
+        className={`w-full max-w-[1600px] rounded-full px-3.5 md:px-8 py-1.5 md:py-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2 ${
           showNav ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
       >
@@ -178,7 +182,7 @@ export function GlassNavbar() {
             </AnimatePresence>
           </button>
         </div>
-      </nav>
+      </LiquidGlass>
 
       <AnimatePresence>
         {mobileOpen && (
@@ -200,23 +204,25 @@ export function GlassNavbar() {
             }
             transition={prefersReduced ? { duration: 0.18 } : FLUID_SPRING_SNAPPY}
             style={{ transformOrigin: 'top center' }}
-            className="liquid-glass-nav pointer-events-auto md:hidden mt-2 w-full max-w-[1600px] rounded-3xl px-5 py-3"
+            className="pointer-events-auto md:hidden mt-2 w-full max-w-[1600px]"
           >
-            <ul className="flex flex-col">
-              {MOBILE_LINKS.map((item) => (
-                <li key={item.to}>
-                  <Link
-                    to={item.to}
-                    onMouseEnter={() => preloadRoute(item.to)}
-                    onFocus={() => preloadRoute(item.to)}
-                    onClick={() => setMobileOpen(false)}
-                    className="w-full min-h-[44px] flex items-center text-left text-[15px] font-medium text-[#121212] hover:text-[#D90429] transition-colors cursor-pointer"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <LiquidGlass variant="panel" tone="light" className="w-full rounded-3xl px-5 py-3 shadow-lg">
+              <ul className="flex flex-col">
+                {MOBILE_LINKS.map((item) => (
+                  <li key={item.to}>
+                    <Link
+                      to={item.to}
+                      onMouseEnter={() => preloadRoute(item.to)}
+                      onFocus={() => preloadRoute(item.to)}
+                      onClick={() => setMobileOpen(false)}
+                      className="w-full min-h-[44px] flex items-center text-left text-[15px] font-medium text-[#121212] hover:text-[#D90429] transition-colors cursor-pointer"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </LiquidGlass>
           </motion.div>
         )}
       </AnimatePresence>

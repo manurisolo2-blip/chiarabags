@@ -4,6 +4,7 @@ import { ArrowUpRight, MapPin, ShieldCheck, Truck } from 'lucide-react';
 import sobreChiara1Img from '../assets/images/lifestyle/sobre-chiara-1.webp';
 import { FeaturedCarousel3D } from '../components/FeaturedCarousel3D';
 import { ChiaraPendulumHero } from '../components/ChiaraPendulumHero';
+import { LiquidGlass } from '../components/ui/liquid-glass';
 import { BRAND_INFO, CURATED_BRANDS } from '../data/products';
 
 export function HomePage() {
@@ -108,7 +109,7 @@ export function HomePage() {
             </p>
           </div>
 
-          <div className="space-y-2">
+          <LiquidGlass variant="panel" tone="light" className="rounded-2xl p-5 space-y-2">
             <div className="flex items-center gap-2 text-[#121212]">
               <ShieldCheck className="w-4 h-4 shrink-0 text-[#B80322]" strokeWidth={1.7} />
               <span className="text-[11px] font-medium tracking-[0.14em] uppercase text-[#B80322]">
@@ -125,7 +126,7 @@ export function HomePage() {
               <span>Ver retiros y pedido especial</span>
               <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={1.6} />
             </Link>
-          </div>
+          </LiquidGlass>
         </div>
       </section>
 
@@ -135,7 +136,7 @@ export function HomePage() {
         className="w-full px-6 md:px-10 lg:px-12 py-20 md:py-28 bg-[#EAE4DC]/45"
       >
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
-          <div className="lg:col-span-6 bg-[#EAE4DC] aspect-[4/3] overflow-hidden">
+          <div className="relative lg:col-span-6 bg-[#EAE4DC] aspect-[4/3] overflow-hidden">
             <img
               src={sobreChiara1Img}
               alt="Selección curada de carteras en CH. Chiara Bags"
@@ -145,6 +146,13 @@ export function HomePage() {
               loading="lazy"
               decoding="async"
             />
+            <LiquidGlass
+              variant="pill"
+              tone="light"
+              className="!absolute bottom-4 left-4 rounded-full px-4 py-1.5 text-[11px] font-medium tracking-[0.14em] uppercase text-[#121212]"
+            >
+              Curaduría · Córdoba
+            </LiquidGlass>
           </div>
 
           <div className="lg:col-span-6 flex flex-col items-start">

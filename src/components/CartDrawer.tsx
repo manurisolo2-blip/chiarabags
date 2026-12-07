@@ -20,6 +20,7 @@ import {
   triggerHaptic,
   withReleaseVelocity,
 } from '../utils/fluidPhysics';
+import { LiquidGlass } from './ui/liquid-glass';
 
 const DELIVERY_OPTIONS: DeliveryOption[] = [
   'Retiro Nueva Córdoba',
@@ -178,9 +179,14 @@ export function CartDrawer() {
                   }
             }
             transition={prefersReduced ? { duration: 0.2 } : FLUID_SPRING_DEFAULT}
-            className="relative z-10 w-full max-w-md bg-[#F6F4EF] border-l border-white/70 h-[100dvh] flex flex-col shadow-2xl touch-pan-y"
+            className="relative z-10 w-full max-w-md h-[100dvh] flex flex-col shadow-2xl touch-pan-y"
           >
-            <div className="md:hidden flex justify-center pt-2.5 pb-0.5" aria-hidden="true">
+            <LiquidGlass
+              variant="panel"
+              tone="light"
+              className="w-full h-full flex flex-col md:rounded-l-2xl overflow-hidden"
+            >
+              <div className="md:hidden flex justify-center pt-2.5 pb-0.5" aria-hidden="true">
               <span className="w-9 h-1 rounded-full bg-[#121212]/15" />
             </div>
 
@@ -398,6 +404,7 @@ export function CartDrawer() {
                 </a>
               </div>
             )}
+            </LiquidGlass>
           </motion.aside>
         </div>
       )}

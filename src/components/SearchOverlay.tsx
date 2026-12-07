@@ -16,6 +16,7 @@ import {
   project,
   withReleaseVelocity,
 } from '../utils/fluidPhysics';
+import { LiquidGlass } from './ui/liquid-glass';
 
 export function SearchOverlay() {
   const prefersReduced = useReducedMotion();
@@ -140,9 +141,14 @@ export function SearchOverlay() {
                   }
             }
             transition={prefersReduced ? { duration: 0.16 } : FLUID_SPRING_SNAPPY}
-            className="relative z-10 w-full max-w-2xl bg-[#F6F4EF] p-6 md:p-8 shadow-2xl max-h-[78dvh] flex flex-col"
+            className="relative z-10 w-full max-w-2xl shadow-2xl max-h-[78dvh] flex flex-col rounded-3xl"
           >
-            <div className="flex items-center gap-3 pb-4">
+            <LiquidGlass
+              variant="panel"
+              tone="light"
+              className="w-full rounded-3xl p-6 md:p-8 max-h-[78dvh] flex flex-col"
+            >
+              <div className="flex items-center gap-3 pb-4">
               <Search className="w-5 h-5 text-[#5A5550] shrink-0" strokeWidth={1.6} />
               <input
                 ref={inputRef}
@@ -212,6 +218,7 @@ export function SearchOverlay() {
                 })
               )}
             </div>
+            </LiquidGlass>
           </motion.div>
         </div>
       )}

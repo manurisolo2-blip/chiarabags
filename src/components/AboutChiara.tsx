@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import sobreChiara1Img from '../assets/images/lifestyle/sobre-chiara-1.webp';
 import sobreChiara2Img from '../assets/images/lifestyle/sobre-chiara-2.webp';
 import { BRAND_INFO, CURATED_BRANDS } from '../data/products';
+import { LiquidGlass } from './ui/liquid-glass';
 
 export function AboutChiara() {
   const prefersReduced = useReducedMotion();
@@ -36,14 +37,14 @@ export function AboutChiara() {
             ))}
           </div>
 
-          <div className="mt-10 pt-4">
+          <LiquidGlass variant="panel" tone="light" className="mt-10 rounded-2xl p-6">
             <p className="text-[11px] font-medium tracking-[0.16em] uppercase text-[#5A5550] mb-3">
               Marcas seleccionadas en tienda
             </p>
             <p className="font-serif text-xl md:text-2xl text-[#121212] leading-snug">
               {CURATED_BRANDS.join(' · ')}
             </p>
-          </div>
+          </LiquidGlass>
         </motion.div>
 
         <div className="lg:col-span-7 grid grid-cols-12 gap-5 md:gap-8 items-start">

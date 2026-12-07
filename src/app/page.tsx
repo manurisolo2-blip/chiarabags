@@ -7,6 +7,7 @@ import { FooterEspresso } from '../components/FooterEspresso';
 import { GlassNavbar } from '../components/GlassNavbar';
 import { SmoothScroll } from '../components/SmoothScroll';
 import { TabTitleManager } from '../components/TabTitleManager';
+import { LiquidGlassDefs } from '../components/ui/liquid-glass';
 import { StoreProvider, useStore } from '../context/StoreContext';
 import {
   loadCartDrawer,
@@ -137,6 +138,7 @@ function AppShell() {
     <>
       <ScrollManager />
       <TabTitleManager />
+      <LiquidGlassDefs />
       <SmoothScroll paused={hasOverlayOpen} />
       <CustomCursor />
       <GlassNavbar />

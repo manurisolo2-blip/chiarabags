@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { PriceMode } from '../data/products';
 import { FLUID_SPRING_SNAPPY } from '../utils/fluidPhysics';
+import { LiquidGlass } from './ui/liquid-glass';
 
 interface PriceModeToggleProps {
   priceMode: PriceMode;
@@ -9,10 +10,12 @@ interface PriceModeToggleProps {
 
 export function PriceModeToggle({ priceMode, onChange }: PriceModeToggleProps) {
   return (
-    <div
+    <LiquidGlass
       role="group"
       aria-label="Modo de visualización de precio"
-      className="w-full lg:w-auto grid grid-cols-2 lg:inline-flex items-center bg-[#EAE4DC] rounded-full p-1"
+      variant="pill"
+      tone="light"
+      className="w-full lg:w-auto grid grid-cols-2 lg:inline-flex items-center rounded-full p-1"
     >
       <button
         type="button"
@@ -51,6 +54,6 @@ export function PriceModeToggle({ priceMode, onChange }: PriceModeToggleProps) {
         )}
         <span className="relative z-10">Con 15% OFF Transferencia</span>
       </button>
-    </div>
+    </LiquidGlass>
   );
 }

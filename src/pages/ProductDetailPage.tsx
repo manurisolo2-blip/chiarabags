@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, Check, MessageCircle, ShoppingBag, X } from 'lucide-react';
+import { LiquidGlass } from '../components/ui/liquid-glass';
 import { useStore } from '../context/StoreContext';
 import {
   PRODUCTS,
@@ -322,7 +323,7 @@ export function ProductDetailPage() {
             </p>
 
             {/* Price breakdown */}
-            <div className="bg-[#EAE4DC] p-6 mb-8">
+            <LiquidGlass variant="panel" tone="light" className="rounded-2xl p-6 mb-8">
               <div className="flex items-center justify-between gap-3 mb-2">
                 <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#D90429] text-[#F6F4EF] text-[10px] font-semibold tracking-[0.08em] uppercase whitespace-nowrap">
                   15% OFF Transferencia
@@ -345,7 +346,7 @@ export function ProductDetailPage() {
                 O hasta 3 cuotas sin interés de {formatArs(product.installmentAmount)}
                 {priceMode === 'transfer' ? ' · Descuento aplicado en bolsa.' : ''}
               </p>
-            </div>
+            </LiquidGlass>
 
             {/* Color / variant switcher */}
             <div className="mb-8">
@@ -531,41 +532,48 @@ export function ProductDetailPage() {
             animate={prefersReduced ? { opacity: 1 } : { y: 0, opacity: 1 }}
             exit={prefersReduced ? { opacity: 0 } : { y: '100%', opacity: 0 }}
             transition={prefersReduced ? { duration: 0.15 } : FLUID_SPRING_SNAPPY}
-            className="fixed bottom-0 inset-x-0 z-40 lg:hidden liquid-glass-nav px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] flex items-center justify-between gap-3"
+            className="fixed bottom-0 inset-x-0 z-40 lg:hidden"
           >
-            <div className="min-w-0">
-              <p className="font-serif text-base leading-tight text-[#121212] truncate">
-                {product.name}
-              </p>
-              <p className="tabular-nums text-xs font-semibold text-[#B80322]">
-                {formatArs(activePrice)}
-                <span className="font-normal text-[#5A5550] ml-1.5">
-                  {priceMode === 'transfer' ? '· 15% OFF' : '· 3 cuotas'}
-                </span>
-              </p>
-            </div>
+            <LiquidGlass
+              variant="panel"
+              tone="light"
+              interactive={false}
+              className="w-full px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] flex items-center justify-between gap-3"
+            >
+              <div className="min-w-0">
+                <p className="font-serif text-base leading-tight text-[#121212] truncate">
+                  {product.name}
+                </p>
+                <p className="tabular-nums text-xs font-semibold text-[#B80322]">
+                  {formatArs(activePrice)}
+                  <span className="font-normal text-[#5A5550] ml-1.5">
+                    {priceMode === 'transfer' ? '· 15% OFF' : '· 3 cuotas'}
+                  </span>
+                </p>
+              </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              {cartCount > 0 && (
+              <div className="flex items-center gap-2 shrink-0">
+                {cartCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setCartOpen(true)}
+                    aria-label={`Ver bolsa (${cartCount})`}
+                    className="min-w-[44px] min-h-[44px] px-3 rounded-full bg-[#EAE4DC] text-[#121212] text-xs font-semibold tabular-nums inline-flex items-center justify-center gap-1 cursor-pointer active:scale-[0.95]"
+                  >
+                    <ShoppingBag className="w-3.5 h-3.5" strokeWidth={1.7} />
+                    <span>{cartCount}</span>
+                  </button>
+                )}
+
                 <button
                   type="button"
-                  onClick={() => setCartOpen(true)}
-                  aria-label={`Ver bolsa (${cartCount})`}
-                  className="min-w-[44px] min-h-[44px] px-3 rounded-full bg-[#EAE4DC] text-[#121212] text-xs font-semibold tabular-nums inline-flex items-center justify-center gap-1 cursor-pointer active:scale-[0.95]"
+                  onClick={handleAdd}
+                  className="min-h-[44px] px-5 rounded-full bg-[#121212] text-[#F6F4EF] text-xs font-medium tracking-[0.04em] whitespace-nowrap hover:bg-[#D90429] active:scale-[0.97] transition-colors cursor-pointer"
                 >
-                  <ShoppingBag className="w-3.5 h-3.5" strokeWidth={1.7} />
-                  <span>{cartCount}</span>
+                  {justAdded ? 'Agregada' : 'Agregar'}
                 </button>
-              )}
-
-              <button
-                type="button"
-                onClick={handleAdd}
-                className="min-h-[44px] px-5 rounded-full bg-[#121212] text-[#F6F4EF] text-xs font-medium tracking-[0.04em] whitespace-nowrap hover:bg-[#D90429] active:scale-[0.97] transition-colors cursor-pointer"
-              >
-                {justAdded ? 'Agregada' : 'Agregar'}
-              </button>
-            </div>
+              </div>
+            </LiquidGlass>
           </motion.div>
         )}
       </AnimatePresence>

@@ -11,6 +11,7 @@ import {
 } from '../data/products';
 import { FLUID_SPRING_SNAPPY, triggerHaptic } from '../utils/fluidPhysics';
 import { PriceModeToggle } from './PriceModeToggle';
+import { LiquidGlass } from './ui/liquid-glass';
 
 interface LookbookGridProps {
   activeCategory: Category;
@@ -158,7 +159,7 @@ export function LookbookGrid({
             aria-expanded={menuOpen}
             aria-controls="category-filter-listbox"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="min-h-[44px] w-full sm:w-auto sm:min-w-[270px] justify-between inline-flex items-center gap-3 px-4 py-2 rounded-full bg-[#EAE4DC] text-[#121212] hover:bg-[#E6D3CE]/80 transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.98] cursor-pointer"
+            className="min-h-[44px] w-full sm:w-auto sm:min-w-[270px] justify-between inline-flex items-center gap-3 px-4 py-2 rounded-full liquid-glass text-[#121212] hover:bg-[#EAE4DC]/80 transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.98] cursor-pointer"
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
               <SlidersHorizontal className="w-4 h-4 text-[#5A5550] shrink-0" strokeWidth={1.7} />
@@ -208,42 +209,44 @@ export function LookbookGrid({
                 }
                 transition={prefersReduced ? { duration: 0.14 } : FLUID_SPRING_SNAPPY}
                 style={{ transformOrigin: 'top left' }}
-                className="absolute top-[calc(100%+0.5rem)] left-0 w-full sm:w-[300px] rounded-2xl bg-[#F6F4EF] border border-[#DDD5CA] p-2 shadow-[0_18px_42px_rgba(18,18,18,0.12)]"
+                className="absolute top-[calc(100%+0.5rem)] left-0 w-full sm:w-[300px] rounded-2xl shadow-[0_18px_42px_rgba(18,18,18,0.14)]"
               >
-                {CATEGORIES.map((category, idx) => {
-                  const isActive = activeCategory === category;
-                  const count = getCategoryCount(category);
+                <LiquidGlass variant="panel" tone="light" className="w-full rounded-2xl p-2">
+                  {CATEGORIES.map((category, idx) => {
+                    const isActive = activeCategory === category;
+                    const count = getCategoryCount(category);
 
-                  return (
-                    <button
-                      key={category}
-                      ref={(el) => {
-                        optionRefs.current[idx] = el;
-                      }}
-                      type="button"
-                      role="option"
-                      aria-selected={isActive}
-                      onClick={() => handleSelectCategory(category)}
-                      className={`w-full min-h-[44px] px-3.5 py-2 rounded-xl flex items-center justify-between gap-3 text-left text-[13px] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#121212] ${
-                        isActive
-                          ? 'bg-[#121212] text-[#F6F4EF] font-medium'
-                          : 'text-[#121212] hover:bg-[#EAE4DC]'
-                      }`}
-                    >
-                      <span>{category}</span>
-                      <span className="inline-flex items-center gap-2 shrink-0">
-                        <span
-                          className={`tabular-nums text-[11px] ${
-                            isActive ? 'text-[#F6F4EF]/80' : 'text-[#5A5550]'
-                          }`}
-                        >
-                          {count > 0 ? count : 'A pedido'}
+                    return (
+                      <button
+                        key={category}
+                        ref={(el) => {
+                          optionRefs.current[idx] = el;
+                        }}
+                        type="button"
+                        role="option"
+                        aria-selected={isActive}
+                        onClick={() => handleSelectCategory(category)}
+                        className={`w-full min-h-[44px] px-3.5 py-2 rounded-xl flex items-center justify-between gap-3 text-left text-[13px] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#121212] ${
+                          isActive
+                            ? 'bg-[#121212] text-[#F6F4EF] font-medium'
+                            : 'text-[#121212] hover:bg-[#EAE4DC]/80'
+                        }`}
+                      >
+                        <span>{category}</span>
+                        <span className="inline-flex items-center gap-2 shrink-0">
+                          <span
+                            className={`tabular-nums text-[11px] ${
+                              isActive ? 'text-[#F6F4EF]/80' : 'text-[#5A5550]'
+                            }`}
+                          >
+                            {count > 0 ? count : 'A pedido'}
+                          </span>
+                          {isActive && <Check className="w-4 h-4 shrink-0" strokeWidth={1.8} />}
                         </span>
-                        {isActive && <Check className="w-4 h-4 shrink-0" strokeWidth={1.8} />}
-                      </span>
-                    </button>
-                  );
-                })}
+                      </button>
+                    );
+                  })}
+                </LiquidGlass>
               </motion.div>
             )}
           </AnimatePresence>
@@ -358,7 +361,7 @@ export function LookbookGrid({
                         ? `Ver foto de estudio de ${product.name}`
                         : `Ver foto en uso de ${product.name}`
                     }
-                    className="lg:hidden inline-flex items-center justify-center absolute bottom-3 right-3 z-10 min-w-[44px] min-h-[44px] px-3.5 rounded-full bg-[#F6F4EF]/92 text-[#121212] text-[10px] font-semibold tracking-[0.08em] uppercase whitespace-nowrap shadow-sm active:scale-[0.95] cursor-pointer"
+                    className="lg:hidden inline-flex items-center justify-center absolute bottom-3 right-3 z-10 min-w-[44px] min-h-[44px] px-3.5 rounded-full liquid-glass text-[#121212] text-[10px] font-semibold tracking-[0.08em] uppercase whitespace-nowrap shadow-sm active:scale-[0.95] cursor-pointer"
                   >
                     {isFlipped ? 'Estudio' : 'En uso'}
                   </button>
