@@ -14,7 +14,7 @@ const HERO_QUESTIONS = ['¿NO ENTRA\nNADA?', '¿SIEMPRE LA\nMISMA?', '¿SALIDA\n
 
 const HERO_ANSWERS = ['RESUELTO.', 'CAMBIÁ\nEL LOOK.', 'LISTA PARA\nSALIR.'];
 
-export function ChiaraPendulumHero() {
+export function ChiaraPendulumHero({ paused = false }: { paused?: boolean }) {
   const navigate = useNavigate();
   const { cartCount, setCartOpen, setSearchOpen } = useStore();
 
@@ -40,6 +40,7 @@ export function ChiaraPendulumHero() {
       onNavigate={handleNavigate}
       onLinkPrefetch={preloadRoute}
       autoplay
+      paused={paused}
     />
   );
 }

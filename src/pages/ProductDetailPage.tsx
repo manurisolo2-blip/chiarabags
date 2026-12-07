@@ -223,6 +223,7 @@ export function ProductDetailPage() {
                   alt={`${product.name} fondo estudio`}
                   width={750}
                   height={1000}
+                  fetchPriority="high"
                   className="w-full h-full object-contain"
                 />
               </button>
@@ -283,6 +284,7 @@ export function ProductDetailPage() {
                 alt={`${product.name} fondo estudio`}
                 width={750}
                 height={1000}
+                fetchPriority="high"
                 className="w-full h-full object-contain"
               />
             </button>

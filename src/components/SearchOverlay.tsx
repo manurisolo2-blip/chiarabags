@@ -122,12 +122,12 @@ export function SearchOverlay() {
             initial={
               prefersReduced
                 ? { opacity: 0 }
-                : { opacity: 0, y: -14, scale: 0.96, filter: 'blur(4px)' }
+                : { opacity: 0, y: -14, scale: 0.96 }
             }
             animate={
               prefersReduced
                 ? { opacity: 1 }
-                : { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
+                : { opacity: 1, y: 0, scale: 1 }
             }
             exit={
               prefersReduced
@@ -136,7 +136,6 @@ export function SearchOverlay() {
                     opacity: 0,
                     y: -16,
                     scale: 0.96,
-                    filter: 'blur(4px)',
                     transition: withReleaseVelocity(exitVelocity, FLUID_SPRING_SNAPPY),
                   }
             }

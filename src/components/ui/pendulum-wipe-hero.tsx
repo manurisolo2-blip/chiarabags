@@ -59,6 +59,8 @@ export type PendulumWipeHeroProps = {
   charm?: string
   /** Keep swinging while idle. */
   autoplay?: boolean
+  /** Pause the 240 Hz loop when covered below the fold. */
+  paused?: boolean
   labels?: PendulumWipeHeroLabels
   className?: string
 }
@@ -257,10 +259,10 @@ const css =
   "!important}" +
   ".pwh-cta svg{width:16px;height:16px;transition:transform .25s}" +
   ".pwh-cta:hover svg{transform:translateX(3px)}" +
-  ".pwh-shade{position:absolute;left:0;top:0;width:72px;transform-origin:0 0;pointer-events:none;background:linear-gradient(to left,rgba(0,0,0,.22),rgba(0,0,0,.06) 40%,rgba(0,0,0,0))}" +
+  ".pwh-shade{position:absolute;left:0;top:0;width:72px;transform-origin:0 0;pointer-events:none;will-change:transform;background:linear-gradient(to left,rgba(0,0,0,.22),rgba(0,0,0,.06) 40%,rgba(0,0,0,0))}" +
   ".pwh-rope{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;overflow:visible}" +
-  ".pwh-charmbox{position:absolute;left:0;top:0;z-index:5;filter:drop-shadow(9px 14px 9px rgba(0,0,0,.34)) drop-shadow(2px 3px 2px rgba(0,0,0,.24))}" +
-  ".pwh-charm{position:relative;display:block;padding:0;margin:0;border:0;background:transparent;cursor:grab;touch-action:none;transform-origin:50% 1%;-webkit-tap-highlight-color:transparent}" +
+  ".pwh-charmbox{position:absolute;left:0;top:0;z-index:5;will-change:transform;filter:drop-shadow(9px 14px 9px rgba(0,0,0,.34)) drop-shadow(2px 3px 2px rgba(0,0,0,.24))}" +
+  ".pwh-charm{position:relative;display:block;padding:0;margin:0;border:0;background:transparent;cursor:grab;touch-action:none;transform-origin:50% 1%;will-change:transform;-webkit-tap-highlight-color:transparent}" +
   ".pwh-charm:active{cursor:grabbing}" +
   ".pwh-charm img{position:absolute;left:0;top:0;display:block;width:100%;height:100%;max-width:none;object-fit:contain;pointer-events:none;-webkit-user-drag:none}" +
   ".pwh-root a:focus-visible,.pwh-root button:focus-visible{outline:2px solid currentColor;outline-offset:3px}" +
@@ -301,6 +303,7 @@ export function PendulumWipeHero({
   onLinkPrefetch,
   charm = CHARM,
   autoplay = true,
+  paused = false,
   labels,
   className,
 }: PendulumWipeHeroProps) {
@@ -325,6 +328,7 @@ export function PendulumWipeHero({
   const charmRef = React.useRef<HTMLButtonElement>(null)
   const menuBtnRef = React.useRef<HTMLButtonElement>(null)
   const sheetRef = React.useRef<HTMLDivElement>(null)
+  const resumeRef = React.useRef<(() => void) | null>(null)
 
   // L = bone face (answers), R = black face (questions), each with its line index.
   const [faces, setFaces] = React.useState({ L: 0, R: 0 })
@@ -345,13 +349,22 @@ export function PendulumWipeHero({
     t0: 0,
     reduced: false,
     autoplay,
+    paused,
     nq: questions.length,
     na: answers.length,
     hover: null as null | [number, number, number],
   })
   live.current.autoplay = autoplay
+  live.current.paused = paused
   live.current.nq = questions.length
   live.current.na = answers.length
+
+  React.useEffect(() => {
+    live.current.paused = paused
+    if (!paused) {
+      resumeRef.current?.()
+    }
+  }, [paused])
 
   // Geometry: the pivot sits above the top centre; the charm rests at 66%.
   const geo = React.useCallback((w: number, h: number, reduced: boolean) => {
@@ -438,8 +451,20 @@ export function PendulumWipeHero({
     st.t0 = last
     let acc = 0
     let visible = true
+    let running = false
+
+    const startLoop = () => {
+      if (running || !visible || st.paused) return
+      running = true
+      last = performance.now()
+      acc = 0
+      raf = requestAnimationFrame(frame)
+    }
+    resumeRef.current = startLoop
+
     const io = new IntersectionObserver((es) => {
       visible = es[0] ? es[0].isIntersecting : true
+      if (visible) startLoop()
     })
     io.observe(el)
 
@@ -449,13 +474,18 @@ export function PendulumWipeHero({
     }
 
     const frame = (now: number) => {
+      if (!visible || st.paused) {
+        running = false
+        raf = 0
+        return
+      }
       raf = requestAnimationFrame(frame)
       const dtw = Math.min(0.05, (now - last) / 1000)
       last = now
       const w = st.w
       const h = st.h
       const f = st.fit
-      if (!w || !h || !f || !visible) return
+      if (!w || !h || !f) return
       const { L, p, charm: cs } = geo(w, h, st.reduced)
       const s = st.s
       const t = (now - st.t0) / 1000
@@ -517,11 +547,11 @@ export function PendulumWipeHero({
       if (sh) {
         sh.style.height = (L + h * 2).toFixed(0) + "px"
         sh.style.transform =
-          "translate(" +
+          "translate3d(" +
           p[0].toFixed(2) +
           "px," +
           p[1].toFixed(2) +
-          "px) rotate(" +
+          "px,0) rotate(" +
           (-a).toFixed(5) +
           "rad) translateX(-100%)"
       }
@@ -548,12 +578,14 @@ export function PendulumWipeHero({
       const ch = charmRef.current
       if (box && ch) {
         box.style.transform =
-          "translate(" + (rx - cs / 2).toFixed(2) + "px," + (ry - cs * 0.012).toFixed(2) + "px)"
+          "translate3d(" + (rx - cs / 2).toFixed(2) + "px," + (ry - cs * 0.012).toFixed(2) + "px,0)"
         ch.style.transform = "rotate(" + (-s.a2).toFixed(5) + "rad)"
       }
     }
-    raf = requestAnimationFrame(frame)
+    startLoop()
     return () => {
+      running = false
+      resumeRef.current = null
       cancelAnimationFrame(raf)
       io.disconnect()
       mq.removeEventListener("change", onMq)
@@ -706,7 +738,12 @@ export function PendulumWipeHero({
         ref={bone ? undefined : faceRRef}
         className="pwh-face"
         aria-hidden={bone ? true : undefined}
-        style={{ background: bg, color: fg, zIndex: bone ? 0 : 2 }}
+        style={{
+          background: bg,
+          color: fg,
+          zIndex: bone ? 0 : 2,
+          willChange: bone ? undefined : "clip-path",
+        }}
       >
         <div className="pwh-wash" />
         <header className="pwh-bar pwh-fade">
@@ -849,6 +886,8 @@ export function PendulumWipeHero({
             alt=""
             width={Math.round(charmSize)}
             height={Math.round(charmSize * 1.2167)}
+            fetchPriority="high"
+            decoding="async"
             draggable={false}
             onError={(e) => {
               if (e.currentTarget.dataset.fallbackApplied) return

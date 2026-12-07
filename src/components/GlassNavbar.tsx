@@ -29,7 +29,7 @@ export function GlassNavbar() {
     }
 
     const updateScroll = () => {
-      setScrolledPastHero(window.scrollY > window.innerHeight * 0.78);
+      setScrolledPastHero(window.scrollY > window.innerHeight * 0.88);
     };
 
     updateScroll();
@@ -52,6 +52,7 @@ export function GlassNavbar() {
   return (
     <header
       aria-hidden={!showNav}
+      inert={!showNav}
       className={`fixed top-[calc(0.75rem+env(safe-area-inset-top,0px))] md:top-5 inset-x-0 z-50 flex flex-col items-center px-4 md:px-10 lg:px-12 pointer-events-none transition-[opacity,transform] duration-300 ${
         showNav ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
       }`}
@@ -90,9 +91,7 @@ export function GlassNavbar() {
                   }`
                 }
               >
-                {({ isActive }) => (
-                  <span data-active={isActive ? 'true' : undefined}>Colección</span>
-                )}
+                Colección
               </NavLink>
             </li>
             <li>
@@ -106,9 +105,7 @@ export function GlassNavbar() {
                   }`
                 }
               >
-                {({ isActive }) => (
-                  <span data-active={isActive ? 'true' : undefined}>Sobre CH</span>
-                )}
+                Sobre CH
               </NavLink>
             </li>
           </ul>
@@ -141,9 +138,7 @@ export function GlassNavbar() {
               }`
             }
           >
-            {({ isActive }) => (
-              <span data-active={isActive ? 'true' : undefined}>Retiros</span>
-            )}
+            Retiros
           </NavLink>
 
           <button
@@ -153,7 +148,7 @@ export function GlassNavbar() {
               setSearchOpen(true);
             }}
             aria-label="Buscar carteras"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#121212] hover:text-[#D90429] hover:bg-[#121212]/5 transition-[transform,colors,background-color] duration-100 ease-out active:scale-[0.94] cursor-pointer"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#121212] hover:text-[#D90429] hover:bg-[#121212]/5 transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.94] cursor-pointer"
           >
             <Search className="w-[18px] h-[18px]" strokeWidth={1.7} />
           </button>
@@ -165,7 +160,7 @@ export function GlassNavbar() {
               setCartOpen(true);
             }}
             aria-label={`Abrir bolsa (${cartCount} ${cartCount === 1 ? 'pieza' : 'piezas'})`}
-            className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#121212] hover:text-[#D90429] hover:bg-[#121212]/5 transition-[transform,colors,background-color] duration-100 ease-out active:scale-[0.94] cursor-pointer"
+            className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#121212] hover:text-[#D90429] hover:bg-[#121212]/5 transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.94] cursor-pointer"
           >
             <ShoppingBag className="w-[18px] h-[18px]" strokeWidth={1.7} />
             <AnimatePresence>
@@ -191,17 +186,17 @@ export function GlassNavbar() {
             initial={
               prefersReduced
                 ? { opacity: 0 }
-                : { opacity: 0, y: -8, scale: 0.96, filter: 'blur(6px)' }
+                : { opacity: 0, y: -8, scale: 0.96 }
             }
             animate={
               prefersReduced
                 ? { opacity: 1 }
-                : { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
+                : { opacity: 1, y: 0, scale: 1 }
             }
             exit={
               prefersReduced
                 ? { opacity: 0 }
-                : { opacity: 0, y: -6, scale: 0.96, filter: 'blur(6px)' }
+                : { opacity: 0, y: -6, scale: 0.96 }
             }
             transition={prefersReduced ? { duration: 0.18 } : FLUID_SPRING_SNAPPY}
             style={{ transformOrigin: 'top center' }}

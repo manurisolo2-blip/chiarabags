@@ -23,17 +23,17 @@ export function CartQuickCapsule({ hidden }: { hidden: boolean }) {
           initial={
             prefersReduced
               ? { opacity: 0 }
-              : { opacity: 0, y: 18, scale: 0.94, filter: 'blur(4px)' }
+              : { opacity: 0, y: 18, scale: 0.94 }
           }
           animate={
             prefersReduced
               ? { opacity: 1 }
-              : { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
+              : { opacity: 1, y: 0, scale: 1 }
           }
           exit={
             prefersReduced
               ? { opacity: 0 }
-              : { opacity: 0, y: 14, scale: 0.94, filter: 'blur(4px)' }
+              : { opacity: 0, y: 14, scale: 0.94 }
           }
           transition={prefersReduced ? { duration: 0.16 } : FLUID_SPRING_SNAPPY}
           style={{ transformOrigin: 'bottom right' }}

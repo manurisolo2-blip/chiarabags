@@ -5,7 +5,6 @@ import { CartQuickCapsule } from '../components/CartQuickCapsule';
 import { CustomCursor } from '../components/CustomCursor';
 import { FooterEspresso } from '../components/FooterEspresso';
 import { GlassNavbar } from '../components/GlassNavbar';
-import { Preloader } from '../components/Preloader';
 import { SmoothScroll } from '../components/SmoothScroll';
 import { TabTitleManager } from '../components/TabTitleManager';
 import { StoreProvider, useStore } from '../context/StoreContext';
@@ -31,6 +30,9 @@ const SobreChPage = lazy(() =>
 const RetirosPage = lazy(() =>
   loadRetirosPage().then((m) => ({ default: m.RetirosPage })),
 );
+const Preloader = lazy(() =>
+  import('../components/Preloader').then((m) => ({ default: m.Preloader })),
+);
 const CartDrawer = lazy(() =>
   loadCartDrawer().then((m) => ({ default: m.CartDrawer })),
 );
@@ -46,7 +48,12 @@ function ScrollManager() {
   useEffect(() => {
     if (hash) {
       const targetId = hash.slice(1);
-      const timer = window.setTimeout(() => {
+      let cancelled = false;
+      let timerId = 0;
+      const deadline = performance.now() + 1500;
+
+      const tryScroll = () => {
+        if (cancelled) return;
         const el = document.getElementById(targetId);
         if (el) {
           if (window.__lenis) {
@@ -54,9 +61,18 @@ function ScrollManager() {
           } else {
             el.scrollIntoView({ behavior: 'smooth' });
           }
+          return;
         }
-      }, 120);
-      return () => window.clearTimeout(timer);
+        if (performance.now() < deadline) {
+          timerId = window.setTimeout(tryScroll, 50);
+        }
+      };
+
+      timerId = window.setTimeout(tryScroll, 60);
+      return () => {
+        cancelled = true;
+        window.clearTimeout(timerId);
+      };
     }
 
     if (window.__lenis) {
@@ -76,9 +92,9 @@ function AnimatedRoutes() {
   return (
     <motion.div
       key={location.pathname}
-      initial={prefersReduced ? false : { opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+      initial={prefersReduced ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.16, ease: 'easeOut' }}
     >
       <Suspense fallback={<div className="min-h-[70vh] bg-[#F6F4EF]" />}>
         <Routes location={location}>
@@ -125,7 +141,11 @@ function AppShell() {
       <CustomCursor />
       <GlassNavbar />
       {/* Preloader renders on first Home visit of the session; file itself untouched */}
-      {showIntro && <Preloader />}
+      {showIntro && (
+        <Suspense fallback={null}>
+          <Preloader />
+        </Suspense>
+      )}
 
       <main className="w-full min-h-screen bg-[#F6F4EF]">
         <AnimatedRoutes />

@@ -23,8 +23,23 @@ export function FeaturedCarousel3D() {
   const { priceMode } = useStore();
   const trackRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
+  const metricsRef = useRef<{ trackWidth: number; centers: number[] }>({
+    trackWidth: 1,
+    centers: [],
+  });
   const rafRef = useRef<number>(0);
   const dragState = useRef({ active: false, startX: 0, scrollLeft: 0, moved: false });
+
+  const measureMetrics = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    metricsRef.current = {
+      trackWidth: Math.max(el.clientWidth, 1),
+      centers: cardRefs.current.map((card) =>
+        card ? card.offsetLeft + card.offsetWidth / 2 : 0,
+      ),
+    };
+  }, []);
 
   const applyTilts = useCallback(() => {
     rafRef.current = 0;
@@ -37,18 +52,18 @@ export function FeaturedCarousel3D() {
       return;
     }
 
-    const rect = el.getBoundingClientRect();
-    const center = rect.left + rect.width / 2;
-    const halfSpan = Math.max(rect.width * 0.55, 1);
+    const { trackWidth, centers } = metricsRef.current;
+    const viewportCenter = el.scrollLeft + trackWidth / 2;
+    const halfSpan = Math.max(trackWidth * 0.55, 1);
 
-    for (const card of cardRefs.current) {
+    for (let i = 0; i < cardRefs.current.length; i++) {
+      const card = cardRefs.current[i];
       if (!card) continue;
-      const cRect = card.getBoundingClientRect();
-      const cardCenter = cRect.left + cRect.width / 2;
-      const normalized = Math.max(-1, Math.min(1, (cardCenter - center) / halfSpan));
+      const cardCenter = centers[i] ?? 0;
+      const normalized = Math.max(-1, Math.min(1, (cardCenter - viewportCenter) / halfSpan));
       const rotateY = normalized * -9;
       const scale = 1 - Math.abs(normalized) * 0.035;
-      card.style.transform = `rotateY(${rotateY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+      card.style.transform = `translate3d(0,0,0) rotateY(${rotateY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
     }
   }, [prefersReduced]);
 
@@ -58,16 +73,27 @@ export function FeaturedCarousel3D() {
   }, [applyTilts]);
 
   useEffect(() => {
+    const el = trackRef.current;
+    measureMetrics();
     applyTilts();
-    window.addEventListener('resize', scheduleTilts, { passive: true });
+
+    const onResize = () => {
+      measureMetrics();
+      scheduleTilts();
+    };
+
+    const ro = typeof ResizeObserver !== 'undefined' && el ? new ResizeObserver(onResize) : null;
+    if (ro && el) ro.observe(el);
+    window.addEventListener('resize', onResize, { passive: true });
     return () => {
-      window.removeEventListener('resize', scheduleTilts);
+      ro?.disconnect();
+      window.removeEventListener('resize', onResize);
       if (rafRef.current) {
         window.cancelAnimationFrame(rafRef.current);
         rafRef.current = 0;
       }
     };
-  }, [applyTilts, scheduleTilts]);
+  }, [measureMetrics, applyTilts, scheduleTilts]);
 
   const scrollByStep = (dir: -1 | 1) => {
     const el = trackRef.current;
@@ -170,7 +196,7 @@ export function FeaturedCarousel3D() {
               ref={(el) => {
                 cardRefs.current[idx] = el;
               }}
-              style={{ transformStyle: 'preserve-3d' }}
+              style={{ transformStyle: 'preserve-3d', willChange: 'transform' }}
               className="group shrink-0 w-[76vw] sm:w-[46vw] md:w-[34vw] lg:w-[27vw] snap-center"
             >
               <button

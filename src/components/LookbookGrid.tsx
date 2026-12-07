@@ -159,11 +159,10 @@ export function LookbookGrid({
             return (
               <motion.article
                 key={product.id}
-                layout={!prefersReduced}
-                initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+                initial={prefersReduced ? false : { opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
                 className={`${colClass} group`}
               >
                 <div className={`relative bg-[#EAE4DC] overflow-hidden ${aspectClass}`}>

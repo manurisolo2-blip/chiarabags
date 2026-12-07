@@ -291,7 +291,7 @@ export function CartDrawer() {
                       <button
                         type="button"
                         onClick={() => setPriceMode('transfer')}
-                        className={`min-h-[44px] px-3 py-2 rounded-full text-xs text-center transition-[transform,colors] duration-100 ease-out active:scale-[0.97] cursor-pointer ${
+                        className={`min-h-[44px] px-3 py-2 rounded-full text-xs text-center transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.97] cursor-pointer ${
                           priceMode === 'transfer'
                             ? 'bg-[#D90429] text-[#F6F4EF] font-semibold'
                             : 'bg-[#EAE4DC] text-[#121212] hover:bg-[#E6D3CE]'
@@ -303,7 +303,7 @@ export function CartDrawer() {
                       <button
                         type="button"
                         onClick={() => setPriceMode('list')}
-                        className={`min-h-[44px] px-3 py-2 rounded-full text-xs text-center transition-[transform,colors] duration-100 ease-out active:scale-[0.97] cursor-pointer ${
+                        className={`min-h-[44px] px-3 py-2 rounded-full text-xs text-center transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.97] cursor-pointer ${
                           priceMode === 'list'
                             ? 'bg-[#121212] text-[#F6F4EF] font-medium'
                             : 'bg-[#EAE4DC] text-[#121212] hover:bg-[#E6D3CE]'
@@ -326,7 +326,7 @@ export function CartDrawer() {
                             key={option}
                             type="button"
                             onClick={() => setDelivery(option)}
-                            className={`min-h-[44px] px-4 py-1.5 rounded-full text-xs transition-[transform,colors] duration-100 ease-out active:scale-[0.97] cursor-pointer ${
+                            className={`min-h-[44px] px-4 py-1.5 rounded-full text-xs transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.97] cursor-pointer ${
                               selected
                                 ? 'bg-[#121212] text-[#F6F4EF] font-medium'
                                 : 'bg-[#EAE4DC] text-[#121212] hover:bg-[#E6D3CE]'
@@ -391,7 +391,7 @@ export function CartDrawer() {
                   href={whatsappCheckoutHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 whitespace-nowrap px-6 py-3.5 rounded-full bg-[#121212] text-[#F6F4EF] text-[13px] font-medium tracking-[0.04em] hover:bg-[#D90429] transition-[transform,colors] duration-100 ease-out active:scale-[0.97]"
+                  className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 whitespace-nowrap px-6 py-3.5 rounded-full bg-[#121212] text-[#F6F4EF] text-[13px] font-medium tracking-[0.04em] hover:bg-[#D90429] transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.97]"
                 >
                   <span>Finalizar pedido por WhatsApp</span>
                   <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={1.6} />

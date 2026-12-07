@@ -129,7 +129,8 @@
   transition: transform 280ms var(--ease-editorial);
 }
 
-.editorial-link[data-active="true"]::after {
+.editorial-link[data-active="true"]::after,
+.editorial-link[aria-current="page"]::after {
   transform: scaleX(1);
 }
 

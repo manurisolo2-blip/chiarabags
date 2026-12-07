@@ -9,7 +9,7 @@ export function FooterEspresso() {
   );
 
   return (
-    <footer className="w-full bg-[#261A17] text-[#F6F4EF] pt-20 pb-32 md:pb-24 px-6 md:px-10 lg:px-12">
+    <footer className="relative z-10 w-full bg-[#261A17] text-[#F6F4EF] pt-20 pb-32 md:pb-24 px-6 md:px-10 lg:px-12">
       <div className="w-full">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-10 mb-16 md:mb-24">
           <div className="space-y-7 max-w-2xl">

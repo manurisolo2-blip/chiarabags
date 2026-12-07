@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, MapPin, ShieldCheck, Truck } from 'lucide-react';
 import sobreChiara1Img from '../assets/images/lifestyle/sobre-chiara-1.webp';
@@ -6,11 +7,61 @@ import { ChiaraPendulumHero } from '../components/ChiaraPendulumHero';
 import { BRAND_INFO, CURATED_BRANDS } from '../data/products';
 
 export function HomePage() {
-  return (
-    <>
-      <ChiaraPendulumHero />
+  const coverVeilRef = useRef<HTMLDivElement>(null);
+  const coveredRef = useRef(false);
+  const [heroCovered, setHeroCovered] = useState(false);
 
-      <FeaturedCarousel3D />
+  useEffect(() => {
+    let raf = 0;
+
+    const syncCurtain = () => {
+      raf = 0;
+      const vh = Math.max(window.innerHeight, 1);
+      const y = window.scrollY;
+      const progress = Math.min(1, Math.max(0, y / vh));
+
+      if (coverVeilRef.current) {
+        coverVeilRef.current.style.opacity = (progress * 0.34).toFixed(3);
+      }
+
+      const nextCovered = y >= vh * 1.02;
+      if (nextCovered !== coveredRef.current) {
+        coveredRef.current = nextCovered;
+        setHeroCovered(nextCovered);
+      }
+    };
+
+    const scheduleSync = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(syncCurtain);
+    };
+
+    syncCurtain();
+    window.addEventListener('scroll', scheduleSync, { passive: true });
+    window.addEventListener('resize', scheduleSync, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', scheduleSync);
+      window.removeEventListener('resize', scheduleSync);
+      if (raf) {
+        window.cancelAnimationFrame(raf);
+      }
+    };
+  }, []);
+
+  return (
+    <div className="relative w-full">
+      <div className="sticky top-0 z-0 h-[100svh] w-full overflow-hidden">
+        <ChiaraPendulumHero paused={heroCovered} />
+        <div
+          ref={coverVeilRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-20 bg-[#121212] opacity-0 will-change-[opacity]"
+        />
+      </div>
+
+      <div className="relative z-10 w-full bg-[#F6F4EF] shadow-[0_-24px_60px_rgba(18,18,18,0.16)]">
+        <FeaturedCarousel3D />
 
       {/* Compact Córdoba Pickup & Payment Trust Strip */}
       <section
@@ -132,6 +183,7 @@ export function HomePage() {
           </div>
         </div>
       </section>
-    </>
+      </div>
+    </div>
   );
 }
