@@ -61,6 +61,8 @@ export type PendulumWipeHeroProps = {
   autoplay?: boolean
   /** Pause the 240 Hz loop when covered below the fold. */
   paused?: boolean
+  /** Hide the built-in header & mobile sheet when using an external navbar. */
+  hideHeader?: boolean
   labels?: PendulumWipeHeroLabels
   className?: string
 }
@@ -304,6 +306,7 @@ export function PendulumWipeHero({
   charm = CHARM,
   autoplay = true,
   paused = false,
+  hideHeader = false,
   labels,
   className,
 }: PendulumWipeHeroProps) {
@@ -329,6 +332,7 @@ export function PendulumWipeHero({
   const menuBtnRef = React.useRef<HTMLButtonElement>(null)
   const sheetRef = React.useRef<HTMLDivElement>(null)
   const resumeRef = React.useRef<(() => void) | null>(null)
+  const measureRef = React.useRef<(() => void) | null>(null)
 
   // L = bone face (answers), R = black face (questions), each with its line index.
   const [faces, setFaces] = React.useState({ L: 0, R: 0 })
@@ -428,8 +432,12 @@ export function PendulumWipeHero({
     }
     const ro = new ResizeObserver(measure)
     ro.observe(el)
+    window.addEventListener("resize", measure, { passive: true })
+    measureRef.current = measure
     return () => {
       alive = false
+      measureRef.current = null
+      window.removeEventListener("resize", measure)
       ro.disconnect()
     }
   }, [questions, answers])
@@ -482,6 +490,13 @@ export function PendulumWipeHero({
       raf = requestAnimationFrame(frame)
       const dtw = Math.min(0.05, (now - last) / 1000)
       last = now
+      const cw = el.clientWidth
+      const ch2 = el.clientHeight
+      if (cw && ch2 && (cw !== st.w || ch2 !== st.h)) {
+        st.w = cw
+        st.h = ch2
+        measureRef.current?.()
+      }
       const w = st.w
       const h = st.h
       const f = st.fit
@@ -734,7 +749,7 @@ export function PendulumWipeHero({
     const HeadingTag = bone ? "p" : "h1"
 
     return (
-      <div
+    <div
         ref={bone ? undefined : faceRRef}
         className="pwh-face"
         aria-hidden={bone ? true : undefined}
@@ -742,75 +757,77 @@ export function PendulumWipeHero({
           background: bg,
           color: fg,
           zIndex: bone ? 0 : 2,
-          willChange: bone ? undefined : "clip-path",
         }}
       >
         <div className="pwh-wash" />
-        <header className="pwh-bar pwh-fade">
-          <a
-            className="pwh-logo"
-            href={brandHref}
-            tabIndex={tab}
-            onClick={(e) => handleHrefClick(e, brandHref)}
-          >
-            {brand}
-          </a>
-          <nav aria-label={copy.navAria}>
-            <ul className="pwh-links">
-              {links.map((l) => (
-                <li key={l.href}>
-                  <a
-                    href={l.href}
-                    tabIndex={tab}
-                    onMouseEnter={() => onLinkPrefetch?.(l.href)}
-                    onFocus={() => onLinkPrefetch?.(l.href)}
-                    onClick={(e) => handleHrefClick(e, l.href)}
-                  >
-                    {l.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div className="pwh-tools">
-            <button type="button" className="pwh-tool" tabIndex={tab} onClick={onSearch} aria-label={copy.search}>
-              <Search aria-hidden="true" strokeWidth={1.9} />
-              <span className="pwh-tool-label">{copy.search}</span>
-            </button>
-            <button
-              type="button"
-              className="pwh-tool"
+        {!hideHeader && (
+          <header className="pwh-bar pwh-fade">
+            <a
+              className="pwh-logo"
+              href={brandHref}
               tabIndex={tab}
-              onClick={onBag}
-              aria-label={`${copy.bag}, ${bagCount} ${bagCount === 1 ? copy.countOne : copy.countMany}`}
+              onClick={(e) => handleHrefClick(e, brandHref)}
             >
-              <ShoppingBag aria-hidden="true" strokeWidth={1.9} />
-              <span
-                className="pwh-count"
-                style={{
-                  background: bagCount > 0 ? ACCENT : fg,
-                  color: bagCount > 0 ? BONE : bg,
-                }}
+              {brand}
+            </a>
+            <nav aria-label={copy.navAria}>
+              <ul className="pwh-links">
+                {links.map((l) => (
+                  <li key={l.href}>
+                    <a
+                      href={l.href}
+                      tabIndex={tab}
+                      onMouseEnter={() => onLinkPrefetch?.(l.href)}
+                      onFocus={() => onLinkPrefetch?.(l.href)}
+                      onClick={(e) => handleHrefClick(e, l.href)}
+                    >
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <div className="pwh-tools">
+              <button type="button" className="pwh-tool" tabIndex={tab} onClick={onSearch} aria-label={copy.search}>
+                <Search aria-hidden="true" strokeWidth={1.9} />
+                <span className="pwh-tool-label">{copy.search}</span>
+              </button>
+              <button
+                type="button"
+                className="pwh-tool"
+                tabIndex={tab}
+                onClick={onBag}
+                aria-label={`${copy.bag}, ${bagCount} ${bagCount === 1 ? copy.countOne : copy.countMany}`}
               >
-                {bagCount}
-              </span>
-            </button>
-            <button
-              ref={bone ? undefined : menuBtnRef}
-              type="button"
-              className="pwh-tool pwh-menu"
-              tabIndex={tab}
-              aria-expanded={menu}
-              aria-label={copy.menu}
-              onClick={() => setMenu(true)}
-            >
-              <Menu aria-hidden="true" strokeWidth={1.9} />
-            </button>
-          </div>
-        </header>
+                <ShoppingBag aria-hidden="true" strokeWidth={1.9} />
+                <span
+                  className="pwh-count"
+                  style={{
+                    background: bagCount > 0 ? ACCENT : fg,
+                    color: bagCount > 0 ? BONE : bg,
+                  }}
+                >
+                  {bagCount}
+                </span>
+              </button>
+              <button
+                ref={bone ? undefined : menuBtnRef}
+                type="button"
+                className="pwh-tool pwh-menu"
+                tabIndex={tab}
+                aria-expanded={menu}
+                aria-label={copy.menu}
+                onClick={() => setMenu(true)}
+              >
+                <Menu aria-hidden="true" strokeWidth={1.9} />
+              </button>
+            </div>
+          </header>
+        )}
         <HeadingTag
           className="pwh-head"
           style={{
+            top: hideHeader ? "45%" : undefined,
             fontSize: fs ? fs.toFixed(2) + "px" : "11cqw",
             visibility: fit ? "visible" : "hidden",
           }}
@@ -897,51 +914,53 @@ export function PendulumWipeHero({
           />
         </button>
       </div>
-      <div
-        ref={sheetRef}
-        className="pwh-sheet"
-        data-open={menu}
-        role="dialog"
-        aria-modal="true"
-        aria-hidden={!menu}
-        aria-label={copy.menu}
-        style={{ background: INK, color: BONE }}
-      >
-        <div className="pwh-sheet-top">
-          <span className="pwh-logo">{brand}</span>
-          <button
-            type="button"
-            className="pwh-tool"
-            aria-label={copy.closeMenu}
-            tabIndex={menu ? undefined : -1}
-            onClick={() => {
-              setMenu(false)
-              menuBtnRef.current?.focus()
-            }}
-          >
-            <X aria-hidden="true" strokeWidth={1.9} />
-          </button>
-        </div>
-        <ul>
-          {links.map((l) => (
-            <li key={l.href}>
-              <a href={l.href} tabIndex={menu ? undefined : -1} onClick={(e) => handleHrefClick(e, l.href, true)}>
-                {l.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <a
-          className="pwh-cta"
-          href={ctaHref}
-          tabIndex={menu ? undefined : -1}
-          onClick={(e) => handleHrefClick(e, ctaHref, true)}
-          style={{ background: BONE, color: INK, alignSelf: "flex-start" }}
+      {!hideHeader && (
+        <div
+          ref={sheetRef}
+          className="pwh-sheet"
+          data-open={menu}
+          role="dialog"
+          aria-modal="true"
+          aria-hidden={!menu}
+          aria-label={copy.menu}
+          style={{ background: INK, color: BONE }}
         >
-          {ctaLabel}
-          <ArrowRight aria-hidden="true" strokeWidth={2} />
-        </a>
-      </div>
+          <div className="pwh-sheet-top">
+            <span className="pwh-logo">{brand}</span>
+            <button
+              type="button"
+              className="pwh-tool"
+              aria-label={copy.closeMenu}
+              tabIndex={menu ? undefined : -1}
+              onClick={() => {
+                setMenu(false)
+                menuBtnRef.current?.focus()
+              }}
+            >
+              <X aria-hidden="true" strokeWidth={1.9} />
+            </button>
+          </div>
+          <ul>
+            {links.map((l) => (
+              <li key={l.href}>
+                <a href={l.href} tabIndex={menu ? undefined : -1} onClick={(e) => handleHrefClick(e, l.href, true)}>
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a
+            className="pwh-cta"
+            href={ctaHref}
+            tabIndex={menu ? undefined : -1}
+            onClick={(e) => handleHrefClick(e, ctaHref, true)}
+            style={{ background: BONE, color: INK, alignSelf: "flex-start" }}
+          >
+            {ctaLabel}
+            <ArrowRight aria-hidden="true" strokeWidth={2} />
+          </a>
+        </div>
+      )}
       <p
         style={{
           position: "absolute",
