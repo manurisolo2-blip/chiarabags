@@ -324,3 +324,32 @@
     transition-timing-function: ease !important;
   }
 }
+
+/* Decorative lettering only. Unsupported browsers and reduced-motion users get a still hero. */
+.chiara-hero-monogram {
+  position: absolute;
+  z-index: -1;
+  top: -0.35em;
+  right: 0;
+  font: 500 clamp(7rem, 23vw, 20rem)/1 var(--font-display);
+  letter-spacing: -0.07em;
+  color: var(--accent-burgundy);
+  opacity: 0.075;
+  pointer-events: none;
+  user-select: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .chiara-hero-monogram {
+      animation: chiara-monogram-scroll linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 330px;
+    }
+  }
+}
+
+@keyframes chiara-monogram-scroll {
+  from { translate: 0 0; opacity: 0.075; }
+  to { translate: 0 -24px; opacity: 0; }
+}
