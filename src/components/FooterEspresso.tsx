@@ -13,9 +13,15 @@ export function FooterEspresso() {
       <div className="w-full">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-10 mb-16 md:mb-24">
           <div className="space-y-7 max-w-2xl">
-            <Link to="/" aria-label="CH. Chiara Bags Inicio" className="inline-block">
-              <ChLogo tone="light" size="lg" />
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link to="/" aria-label="CH. Chiara Bags Inicio" className="-ml-6 rounded-sm">
+                <ChLogo tone="light" size="lg" />
+              </Link>
+              <svg aria-hidden="true" className="pointer-events-none text-[#E6C8A9]" width="94" height="24" viewBox="0 0 94 24">
+                <path d="M0 12h57m22 0h15" stroke="currentColor" opacity=".45" />
+                <path d="M68 1Q69 11 76 12Q69 13 68 23Q67 13 60 12Q67 11 68 1Z" fill="currentColor" />
+              </svg>
+            </div>
             <p className="display-heading text-3xl sm:text-4xl md:text-5xl font-semibold text-[#F6F4EF]">
               {BRAND_INFO.closingTagline}
             </p>

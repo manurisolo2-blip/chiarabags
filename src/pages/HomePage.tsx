@@ -18,7 +18,7 @@ export function HomePage() {
     <div className="bg-canvas">
       <section aria-labelledby="home-title" className="relative isolate overflow-hidden bg-surface pt-20 md:pt-24">
         <div className="mx-auto grid max-w-[90rem] items-center gap-5 px-5 pb-7 pt-3 md:grid-cols-[1fr_1.05fr] md:gap-10 md:px-10 md:pb-12 lg:px-16">
-          <div className="relative isolate min-w-0 md:py-16">
+          <div className="relative isolate z-10 min-w-0 md:py-16">
             <span aria-hidden="true" className="chiara-hero-monogram">CH.</span>
             <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-burgundy">
               CH. Chiara · Córdoba
@@ -38,10 +38,10 @@ export function HomePage() {
               Ver colección <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
           </div>
-          <div className="aspect-[6/5] overflow-hidden rounded-sm bg-[#D8C8B5] md:aspect-[5/6] lg:aspect-[1/1]">
+          <div className="chiara-window-light aspect-[6/5] md:aspect-[5/6] lg:aspect-[1/1]">
             <img src={nalaLifestyle} width={750} height={1000} fetchPriority="high"
               alt="Bandolera negra con hebilla, llevada cruzada sobre una chaqueta clara"
-              className="h-full w-full object-cover object-[center_74%]" />
+              className="h-full w-full rounded-sm bg-[#D8C8B5] object-cover object-[center_74%]" />
           </div>
         </div>
       </section>

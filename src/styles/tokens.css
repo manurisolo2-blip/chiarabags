@@ -21,16 +21,13 @@
   --color-foreground: #121212;
   --color-muted-foreground: #5A5550;
 
-  --glass-bg: rgba(246, 244, 239, 0.72);
+  --glass-bg: rgba(246, 244, 239, 0.87);
   --glass-border: rgba(255, 255, 255, 0.78);
-  --glass-blur: blur(12px) saturate(165%);
+  --glass-blur: blur(12px) saturate(112%);
 
-  --glass-nav-bg: rgba(246, 244, 239, 0.8);
-  --glass-nav-blur: blur(14px) saturate(165%);
+  --glass-nav-bg: rgba(246, 244, 239, 0.92);
+  --glass-nav-blur: blur(14px) saturate(112%);
 
-  --lg-filter-pill: url(#chiara-lg-pill) blur(2.5px) saturate(170%);
-  --lg-filter-panel: url(#chiara-lg-panel) blur(3.5px) saturate(170%);
-  --lg-filter-subtle: url(#chiara-lg-pill) blur(2px) saturate(160%);
 
   --font-display: 'Bodoni Moda', 'Instrument Serif', serif;
   --font-sans: 'Plus Jakarta Sans', 'Geist', sans-serif;

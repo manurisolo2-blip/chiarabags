@@ -2,12 +2,9 @@ import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig, motion, useReducedMotion } from 'framer-motion';
 import { CartQuickCapsule } from '../components/CartQuickCapsule';
-import { CustomCursor } from '../components/CustomCursor';
 import { FooterEspresso } from '../components/FooterEspresso';
 import { GlassNavbar } from '../components/GlassNavbar';
-import { SmoothScroll } from '../components/SmoothScroll';
 import { TabTitleManager } from '../components/TabTitleManager';
-import { LiquidGlassDefs } from '../components/ui/liquid-glass';
 import { StoreProvider, useStore } from '../context/StoreContext';
 import {
   loadCartDrawer,
@@ -17,6 +14,7 @@ import {
   loadSearchOverlay,
   loadSobreChPage,
 } from '../lib/routePreload';
+import { scrollToSection } from '../lib/utils';
 import { HomePage } from '../pages/HomePage';
 
 const ColeccionPage = lazy(() =>
@@ -52,11 +50,7 @@ function ScrollManager() {
         if (cancelled) return;
         const el = document.getElementById(targetId);
         if (el) {
-          if (window.__lenis) {
-            window.__lenis.scrollTo(el, { offset: -96 });
-          } else {
-            el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-          }
+          scrollToSection(targetId);
           return;
         }
         if (performance.now() < deadline) {
@@ -71,11 +65,7 @@ function ScrollManager() {
       };
     }
 
-    if (window.__lenis) {
-      window.__lenis.scrollTo(0, { immediate: true });
-    } else {
-      window.scrollTo(0, 0);
-    }
+    window.scrollTo(0, 0);
   }, [pathname, hash]);
 
   return null;
@@ -110,13 +100,18 @@ function AppShell() {
   const { cartOpen, searchOpen } = useStore();
   const hasOverlayOpen = cartOpen || searchOpen;
 
+  useEffect(() => {
+    if (!hasOverlayOpen) return;
+    const root = document.documentElement;
+    const previous = root.style.overflowY;
+    root.style.overflowY = 'hidden';
+    return () => { root.style.overflowY = previous; };
+  }, [hasOverlayOpen]);
+
   return (
     <>
       <ScrollManager />
       <TabTitleManager />
-      <LiquidGlassDefs />
-      <SmoothScroll paused={hasOverlayOpen} />
-      <CustomCursor />
       <GlassNavbar />
       <main className="w-full min-h-screen bg-[#F6F4EF]">
         <AnimatedRoutes />

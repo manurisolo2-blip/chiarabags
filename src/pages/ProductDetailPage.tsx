@@ -576,7 +576,6 @@ export function ProductDetailPage() {
             <LiquidGlass
               variant="panel"
               tone="light"
-              interactive={false}
               className="w-full px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] flex items-center justify-between gap-3"
             >
               <div className="min-w-0">
