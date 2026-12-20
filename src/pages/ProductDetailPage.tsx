@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, Check, MessageCircle, ShoppingBag, X } from 'lucide-react';
 import { LiquidGlass } from '../components/ui/liquid-glass';
 import { useStore } from '../context/StoreContext';
 import {
+  CATEGORIES,
   PRODUCTS,
   buildWhatsAppLink,
   formatArs,
@@ -14,6 +15,11 @@ import { FLUID_SPRING_SNAPPY } from '../utils/fluidPhysics';
 
 export function ProductDetailPage() {
   const prefersReduced = useReducedMotion();
+  const { state } = useLocation();
+  const category = CATEGORIES.find((item) => item === state?.category);
+  const collectionUrl = category && category !== 'Todas'
+    ? `/coleccion?categoria=${encodeURIComponent(category)}#catalogo`
+    : '/coleccion#catalogo';
   const { slug } = useParams<{ slug: string }>();
   const product = slug ? getProductBySlug(slug) : undefined;
   const isNala = product?.id === 'bandolera-nala';
@@ -227,7 +233,7 @@ export function ProductDetailPage() {
       <article className={`w-full md:px-10 lg:px-12 md:pt-36 pb-24 ${isNala ? 'px-5 pt-24' : 'px-6 pt-28'}`}>
         <div className={isNala ? "mb-2 md:mb-8" : "mb-6 md:mb-8"}>
           <Link
-            to="/coleccion"
+            to={collectionUrl}
             className="editorial-link min-h-[44px] inline-flex items-center gap-2 whitespace-nowrap text-xs font-medium tracking-[0.12em] uppercase text-[#5A5550] hover:text-[#D90429] transition-colors"
           >
             <ArrowLeft className="w-4 h-4 shrink-0" strokeWidth={1.6} />
