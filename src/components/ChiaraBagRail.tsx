@@ -9,7 +9,7 @@ import {
   formatArs,
   type Product,
 } from '@/data/products';
-import { scrollToSection } from './SmoothScroll';
+import { scrollToSection } from '../lib/utils';
 
 const RAIL_CUTOUTS: Record<string, string> = {
   'bandolera-nala': '/bags/rail/bandolera-nala.webp',

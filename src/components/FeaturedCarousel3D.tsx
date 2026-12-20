@@ -236,7 +236,6 @@ export function FeaturedCarousel3D() {
                   as="span"
                   variant="subtle"
                   tone="light"
-                  interactive={false}
                   className="!absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full text-[#121212] text-[10px] font-medium tracking-[0.06em] uppercase whitespace-nowrap"
                 >
                   {product.capacityTag}

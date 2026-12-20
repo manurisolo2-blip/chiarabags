@@ -58,7 +58,12 @@ export function CartDrawer() {
       const timer = window.setTimeout(() => closeBtnRef.current?.focus(), 60);
       return () => window.clearTimeout(timer);
     } else if (prevFocusRef.current) {
-      prevFocusRef.current.focus();
+      // The post-add shortcut disappears after a few seconds.
+      const opener = prevFocusRef.current;
+      const target = opener.isConnected && opener.getClientRects().length
+        ? opener
+        : document.getElementById('navbar-cart-button');
+      target?.focus();
       prevFocusRef.current = null;
     }
   }, [cartOpen, dragX]);
@@ -88,6 +93,12 @@ export function CartDrawer() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [cartOpen, setCartOpen]);
+
+  const focusAfterRemoval = (index: number) => {
+    const rows = drawerRef.current?.querySelectorAll<HTMLButtonElement>('[data-cart-decrement]');
+    const next = rows?.[index + 1] ?? rows?.[index - 1] ?? closeBtnRef.current;
+    next?.focus();
+  };
 
   const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     const projectedX = info.offset.x + project(info.velocity.x, 0.992);
@@ -222,7 +233,7 @@ export function CartDrawer() {
                 </div>
               ) : (
                 <div className="space-y-6 pb-4">
-                  {cart.map(({ product, quantity }) => {
+                  {cart.map(({ product, quantity }, index) => {
                     const lineTotal =
                       quantity *
                       (priceMode === 'transfer' ? product.transferPrice : product.listPrice);
@@ -256,7 +267,11 @@ export function CartDrawer() {
                             <div className="inline-flex items-center bg-[#EAE4DC] rounded-full p-0.5">
                               <button
                                 type="button"
-                                onClick={() => updateQuantity(product.id, -1)}
+                                data-cart-decrement
+                                onClick={() => {
+                                  if (quantity === 1) focusAfterRemoval(index);
+                                  updateQuantity(product.id, -1);
+                                }}
                                 aria-label={`Quitar una unidad de ${product.name}`}
                                 className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#121212] hover:text-[#D90429] transition-transform duration-100 ease-out active:scale-[0.9] cursor-pointer"
                               >
@@ -277,7 +292,10 @@ export function CartDrawer() {
 
                             <button
                               type="button"
-                              onClick={() => removeItem(product.id)}
+                              onClick={() => {
+                                focusAfterRemoval(index);
+                                removeItem(product.id);
+                              }}
                               aria-label={`Eliminar ${product.name}`}
                               className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#5A5550] hover:text-[#D90429] transition-[transform,color] duration-100 ease-out active:scale-[0.92] cursor-pointer"
                             >
@@ -296,6 +314,7 @@ export function CartDrawer() {
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
+                        aria-pressed={priceMode === 'transfer'}
                         onClick={() => setPriceMode('transfer')}
                         className={`min-h-[44px] px-3 py-2 rounded-full text-xs text-center transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.97] cursor-pointer ${
                           priceMode === 'transfer'
@@ -308,6 +327,7 @@ export function CartDrawer() {
 
                       <button
                         type="button"
+                        aria-pressed={priceMode === 'list'}
                         onClick={() => setPriceMode('list')}
                         className={`min-h-[44px] px-3 py-2 rounded-full text-xs text-center transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.97] cursor-pointer ${
                           priceMode === 'list'
@@ -331,6 +351,7 @@ export function CartDrawer() {
                           <button
                             key={option}
                             type="button"
+                            aria-pressed={selected}
                             onClick={() => setDelivery(option)}
                             className={`min-h-[44px] px-4 py-1.5 rounded-full text-xs transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.97] cursor-pointer ${
                               selected

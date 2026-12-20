@@ -1,13 +1,10 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig, motion, useReducedMotion } from 'framer-motion';
 import { CartQuickCapsule } from '../components/CartQuickCapsule';
-import { CustomCursor } from '../components/CustomCursor';
 import { FooterEspresso } from '../components/FooterEspresso';
 import { GlassNavbar } from '../components/GlassNavbar';
-import { SmoothScroll } from '../components/SmoothScroll';
 import { TabTitleManager } from '../components/TabTitleManager';
-import { LiquidGlassDefs } from '../components/ui/liquid-glass';
 import { StoreProvider, useStore } from '../context/StoreContext';
 import {
   loadCartDrawer,
@@ -17,6 +14,7 @@ import {
   loadSearchOverlay,
   loadSobreChPage,
 } from '../lib/routePreload';
+import { scrollToSection } from '../lib/utils';
 import { HomePage } from '../pages/HomePage';
 
 const ColeccionPage = lazy(() =>
@@ -31,17 +29,12 @@ const SobreChPage = lazy(() =>
 const RetirosPage = lazy(() =>
   loadRetirosPage().then((m) => ({ default: m.RetirosPage })),
 );
-const Preloader = lazy(() =>
-  import('../components/Preloader').then((m) => ({ default: m.Preloader })),
-);
 const CartDrawer = lazy(() =>
   loadCartDrawer().then((m) => ({ default: m.CartDrawer })),
 );
 const SearchOverlay = lazy(() =>
   loadSearchOverlay().then((m) => ({ default: m.SearchOverlay })),
 );
-
-const INTRO_SEEN_KEY = 'chiara:intro-seen';
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -57,11 +50,7 @@ function ScrollManager() {
         if (cancelled) return;
         const el = document.getElementById(targetId);
         if (el) {
-          if (window.__lenis) {
-            window.__lenis.scrollTo(el, { offset: -96 });
-          } else {
-            el.scrollIntoView({ behavior: 'smooth' });
-          }
+          scrollToSection(targetId);
           return;
         }
         if (performance.now() < deadline) {
@@ -76,11 +65,7 @@ function ScrollManager() {
       };
     }
 
-    if (window.__lenis) {
-      window.__lenis.scrollTo(0, { immediate: true });
-    } else {
-      window.scrollTo(0, 0);
-    }
+    window.scrollTo(0, 0);
   }, [pathname, hash]);
 
   return null;
@@ -113,42 +98,21 @@ function AnimatedRoutes() {
 
 function AppShell() {
   const { cartOpen, searchOpen } = useStore();
-  const { pathname } = useLocation();
   const hasOverlayOpen = cartOpen || searchOpen;
 
-  const [showIntro] = useState<boolean>(() => {
-    try {
-      const seen = window.sessionStorage.getItem(INTRO_SEEN_KEY) === '1';
-      return !seen && pathname === '/';
-    } catch {
-      return pathname === '/';
-    }
-  });
-
   useEffect(() => {
-    if (!showIntro) return;
-    try {
-      window.sessionStorage.setItem(INTRO_SEEN_KEY, '1');
-    } catch {
-      // Ignore storage errors
-    }
-  }, [showIntro]);
+    if (!hasOverlayOpen) return;
+    const root = document.documentElement;
+    const previous = root.style.overflowY;
+    root.style.overflowY = 'hidden';
+    return () => { root.style.overflowY = previous; };
+  }, [hasOverlayOpen]);
 
   return (
     <>
       <ScrollManager />
       <TabTitleManager />
-      <LiquidGlassDefs />
-      <SmoothScroll paused={hasOverlayOpen} />
-      <CustomCursor />
       <GlassNavbar />
-      {/* Preloader renders on first Home visit of the session; file itself untouched */}
-      {showIntro && (
-        <Suspense fallback={null}>
-          <Preloader />
-        </Suspense>
-      )}
-
       <main className="w-full min-h-screen bg-[#F6F4EF]">
         <AnimatedRoutes />
       </main>

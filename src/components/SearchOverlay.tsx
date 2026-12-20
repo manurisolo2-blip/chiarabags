@@ -18,6 +18,11 @@ import {
 } from '../utils/fluidPhysics';
 import { LiquidGlass } from './ui/liquid-glass';
 
+function searchKey(value: string) {
+  // Fold acute accents while keeping ñ distinct from n.
+  return value.trim().toLowerCase().normalize('NFD').replace(/\u0301/g, '');
+}
+
 export function SearchOverlay() {
   const prefersReduced = useReducedMotion();
   const navigate = useNavigate();
@@ -79,13 +84,12 @@ export function SearchOverlay() {
     }
   };
 
-  const normalized = query.trim().toLowerCase();
+  const normalized = searchKey(query);
   const matches = normalized
     ? PRODUCTS.filter((item) =>
-        [item.name, item.brand, item.category, item.colorName, item.material, item.capacityTag]
-          .join(' ')
-          .toLowerCase()
-          .includes(normalized),
+        searchKey(
+          [item.name, item.brand, item.category, item.colorName, item.material, item.capacityTag].join(' '),
+        ).includes(normalized),
       )
     : PRODUCTS;
 
@@ -146,7 +150,7 @@ export function SearchOverlay() {
             <LiquidGlass
               variant="panel"
               tone="light"
-              className="w-full rounded-3xl p-6 md:p-8 max-h-[78dvh] flex flex-col"
+              className="w-full rounded-3xl p-4 sm:p-6 md:p-8 max-h-[78dvh] flex flex-col"
             >
               <div className="flex items-center gap-3 pb-4">
               <Search className="w-5 h-5 text-[#5A5550] shrink-0" strokeWidth={1.6} />
@@ -158,14 +162,14 @@ export function SearchOverlay() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' && matches.length > 0) {
+                  if (e.key === 'Enter' && normalized && matches.length > 0) {
                     e.preventDefault();
                     setSearchOpen(false);
                     navigate(`/coleccion/${matches[0].slug}`);
                   }
                 }}
-                placeholder="Buscar por modelo, marca o color (ej. Bandolera, Gabriana, Nude)"
-                className="w-full bg-transparent text-base md:text-lg text-[#121212] placeholder:text-[#5A5550]/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#121212] rounded-sm py-1"
+                placeholder="Ej. Nala o negro"
+                className="min-w-0 w-full bg-transparent text-base md:text-lg text-[#121212] placeholder:text-[#5A5550]/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#121212] rounded-sm py-1"
               />
               <button
                 type="button"
@@ -179,10 +183,21 @@ export function SearchOverlay() {
 
             <div className="overflow-y-auto overscroll-contain touch-pan-y pt-2 space-y-2.5">
               {matches.length === 0 ? (
-                <p className="py-8 text-sm text-[#5A5550]">
-                  No encontramos coincidencias para "{query}". Podés pedirle el modelo directo a
-                  Chiara en Pedido Especial.
-                </p>
+                <div className="py-4 text-sm text-[#5A5550]">
+                  <p role="status" className="[overflow-wrap:anywhere]">
+                    No encontramos “{query.trim()}”. Probá con otro modelo, marca o color.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery('');
+                      inputRef.current?.focus();
+                    }}
+                    className="mt-2 min-h-11 text-[#121212] underline underline-offset-4 cursor-pointer"
+                  >
+                    Ver todas las piezas
+                  </button>
+                </div>
               ) : (
                 matches.map((product) => {
                   const price =
@@ -195,22 +210,22 @@ export function SearchOverlay() {
                         setSearchOpen(false);
                         navigate(`/coleccion/${product.slug}`);
                       }}
-                      className="w-full min-h-[68px] flex items-center gap-4 p-2.5 text-left hover:bg-[#EAE4DC] transition-[transform,background-color] duration-100 ease-out active:scale-[0.985] cursor-pointer group"
+                      className="w-full min-h-[68px] grid grid-cols-[auto_1fr] sm:flex items-center gap-x-3 gap-y-1 sm:gap-4 p-2 sm:p-2.5 text-left hover:bg-[#EAE4DC] transition-[transform,background-color] duration-100 ease-out active:scale-[0.985] cursor-pointer group"
                     >
                       <img
                         src={product.studioImage}
-                        alt={product.name}
-                        className="w-14 h-16 object-contain p-1 bg-[#EAE4DC] shrink-0"
+                        alt=""
+                        className="row-span-2 w-14 h-16 object-contain p-1 bg-[#EAE4DC] shrink-0"
                       />
                       <div className="flex-1 min-w-0">
                         <p className="text-[10px] font-medium tracking-[0.14em] uppercase text-[#5A5550]">
                           {product.brand} · {product.capacityTag}
                         </p>
-                        <p className="font-serif text-lg text-[#121212] group-hover:text-[#D90429] transition-colors truncate">
+                        <p className="font-serif text-lg text-[#121212] group-hover:text-[#D90429] transition-colors leading-tight">
                           {product.name}
                         </p>
                       </div>
-                      <span className="tabular-nums text-sm font-medium text-[#121212] shrink-0">
+                      <span className="col-start-2 tabular-nums text-sm font-medium text-[#121212] shrink-0">
                         {formatArs(price)}
                       </span>
                     </button>

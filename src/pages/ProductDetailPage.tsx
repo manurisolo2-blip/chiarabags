@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, Check, MessageCircle, ShoppingBag, X } from 'lucide-react';
 import { LiquidGlass } from '../components/ui/liquid-glass';
 import { useStore } from '../context/StoreContext';
 import {
+  CATEGORIES,
   PRODUCTS,
   buildWhatsAppLink,
   formatArs,
@@ -14,8 +15,14 @@ import { FLUID_SPRING_SNAPPY } from '../utils/fluidPhysics';
 
 export function ProductDetailPage() {
   const prefersReduced = useReducedMotion();
+  const { state } = useLocation();
+  const category = CATEGORIES.find((item) => item === state?.category);
+  const collectionUrl = category && category !== 'Todas'
+    ? `/coleccion?categoria=${encodeURIComponent(category)}#catalogo`
+    : '/coleccion#catalogo';
   const { slug } = useParams<{ slug: string }>();
   const product = slug ? getProductBySlug(slug) : undefined;
+  const isNala = product?.id === 'bandolera-nala';
   const { priceMode, cartCount, addToCart, setCartOpen, setStickyBuyBarActive } = useStore();
 
   const [zoomImage, setZoomImage] = useState<string | null>(null);
@@ -69,7 +76,7 @@ export function ProductDetailPage() {
         '@type': 'Offer',
         priceCurrency: 'ARS',
         price: product.transferPrice,
-        availability: 'https://schema.org/InStock',
+        ...(isNala ? {} : { availability: 'https://schema.org/InStock' }),
       },
     });
     document.head.appendChild(script);
@@ -78,7 +85,7 @@ export function ProductDetailPage() {
       const node = document.getElementById('product-jsonld');
       if (node) node.remove();
     };
-  }, [product]);
+  }, [product, isNala]);
 
   useEffect(() => {
     const ctaEl = inlineCtaRef.current;
@@ -89,7 +96,7 @@ export function ProductDetailPage() {
 
     const ctaObserver = new IntersectionObserver(
       ([entry]) => {
-        setCtaOutOfView(!entry.isIntersecting && entry.boundingClientRect.top < window.innerHeight);
+        setCtaOutOfView(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0);
       },
       { threshold: 0.1 },
     );
@@ -192,12 +199,41 @@ export function ProductDetailPage() {
     if (idx !== mobileSlide) setMobileSlide(idx);
   };
 
+  const details = (
+    <dl className="space-y-4 text-sm">
+      <div>
+        <dt className="text-[11px] font-medium tracking-[0.12em] uppercase text-[#5A5550]">
+          Medidas
+        </dt>
+        <dd className="tabular-nums text-[#121212] mt-0.5">{product.dimensions}</dd>
+      </div>
+      <div>
+        <dt className="text-[11px] font-medium tracking-[0.12em] uppercase text-[#5A5550]">
+          Materialidad
+        </dt>
+        <dd className="text-[#121212] mt-0.5">{product.material}</dd>
+      </div>
+      <div>
+        <dt className="text-[11px] font-medium tracking-[0.12em] uppercase text-[#5A5550]">
+          Correa &amp; uso
+        </dt>
+        <dd className="text-[#121212] mt-0.5">{product.strap}</dd>
+      </div>
+      <div>
+        <dt className="text-[11px] font-medium tracking-[0.12em] uppercase text-[#5A5550]">
+          Qué entra
+        </dt>
+        <dd className="text-[#121212] mt-0.5">{product.capacityNote}</dd>
+      </div>
+    </dl>
+  );
+
   return (
     <>
-      <article className="w-full px-6 md:px-10 lg:px-12 pt-28 md:pt-36 pb-24">
-        <div className="mb-6 md:mb-8">
+      <article className={`w-full md:px-10 lg:px-12 md:pt-36 pb-24 ${isNala ? 'px-5 pt-24' : 'px-6 pt-28'}`}>
+        <div className={isNala ? "mb-2 md:mb-8" : "mb-6 md:mb-8"}>
           <Link
-            to="/coleccion"
+            to={collectionUrl}
             className="editorial-link min-h-[44px] inline-flex items-center gap-2 whitespace-nowrap text-xs font-medium tracking-[0.12em] uppercase text-[#5A5550] hover:text-[#D90429] transition-colors"
           >
             <ArrowLeft className="w-4 h-4 shrink-0" strokeWidth={1.6} />
@@ -205,7 +241,7 @@ export function ProductDetailPage() {
           </Link>
         </div>
 
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
+        <div className={`w-full grid grid-cols-1 lg:grid-cols-12 lg:gap-14 items-start ${isNala ? 'gap-4' : 'gap-8'}`}>
           {/* Mobile horizontal snap gallery so pricing & CTA appear much higher */}
           <div className="lg:hidden">
             <div
@@ -217,7 +253,7 @@ export function ProductDetailPage() {
                 type="button"
                 onClick={() => setZoomImage(product.studioImage)}
                 aria-label={`Ampliar vista estudio de ${product.name}`}
-                className="shrink-0 w-full aspect-[4/5] p-6 snap-center cursor-pointer"
+                className={`shrink-0 w-full snap-center cursor-pointer ${isNala ? 'aspect-[7/6] p-3' : 'aspect-[4/5] p-6'}`}
               >
                 <img
                   src={product.studioImage}
@@ -233,7 +269,7 @@ export function ProductDetailPage() {
                 type="button"
                 onClick={() => setZoomImage(product.lifestyleImage)}
                 aria-label={`Ampliar vista en uso de ${product.name}`}
-                className="shrink-0 w-full aspect-[4/5] snap-center overflow-hidden cursor-pointer"
+                className={`shrink-0 w-full snap-center overflow-hidden cursor-pointer ${isNala ? 'aspect-[7/6]' : 'aspect-[4/5]'}`}
               >
                 <img
                   src={product.lifestyleImage}
@@ -310,48 +346,66 @@ export function ProductDetailPage() {
 
           {/* Sticky info & purchase column */}
           <div className="lg:col-span-5 lg:sticky lg:top-32 self-start flex flex-col">
-            <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#5A5550] mb-3">
-              {product.brand} · {product.category} · {product.capacityTag}
-            </p>
+            {isNala ? (
+              <>
+                <p className="mb-1 text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
+                  {product.brand} · {product.category}
+                </p>
+                <h1 className="font-serif text-4xl leading-[1.1] text-ink sm:text-5xl">{product.name}</h1>
+                <div className="mt-3 space-y-1 tabular-nums">
+                  <p className="text-xl font-semibold text-ink">{formatArs(product.listPrice)}</p>
+                  <p className="text-sm leading-[1.5] text-ink-muted">3 cuotas sin interés de {formatArs(product.installmentAmount)}</p>
+                  <p className="text-sm leading-[1.5] text-ink-muted">
+                    <span className="font-semibold text-accent-burgundy">{formatArs(product.transferPrice)}</span> por transferencia
+                  </p>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#5A5550] mb-3">
+                  {product.brand} · {product.category} · {product.capacityTag}
+                </p>
 
-            <h1 className="display-heading text-4xl sm:text-5xl font-semibold text-[#121212] mb-5">
-              {product.name}
-            </h1>
+                <h1 className="display-heading text-4xl sm:text-5xl font-semibold text-[#121212] mb-5">
+                  {product.name}
+                </h1>
 
-            <p className="text-[15px] md:text-base text-[#5A5550] leading-relaxed mb-8">
-              {product.curatorialNote}
-            </p>
+                <p className="text-[15px] md:text-base text-[#5A5550] leading-relaxed mb-8">
+                  {product.curatorialNote}
+                </p>
 
-            {/* Price breakdown */}
-            <LiquidGlass variant="panel" tone="light" className="rounded-2xl p-6 mb-8">
-              <div className="flex items-center justify-between gap-3 mb-2">
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#D90429] text-[#F6F4EF] text-[10px] font-semibold tracking-[0.08em] uppercase whitespace-nowrap">
-                  15% OFF Transferencia
-                </span>
-                <span className="tabular-nums text-2xl sm:text-3xl font-semibold text-[#B80322]">
-                  {formatArs(product.transferPrice)}
-                </span>
-              </div>
+                {/* Price breakdown */}
+                <LiquidGlass variant="panel" tone="light" className="rounded-2xl p-6 mb-8">
+                  <div className="flex items-center justify-between gap-3 mb-2">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#D90429] text-[#F6F4EF] text-[10px] font-semibold tracking-[0.08em] uppercase whitespace-nowrap">
+                      15% OFF Transferencia
+                    </span>
+                    <span className="tabular-nums text-2xl sm:text-3xl font-semibold text-[#B80322]">
+                      {formatArs(product.transferPrice)}
+                    </span>
+                  </div>
 
-              <div className="flex items-baseline justify-between gap-2 text-sm text-[#121212] mt-3">
-                <span>Precio lista</span>
-                <span className="tabular-nums font-medium">{formatArs(product.listPrice)}</span>
-              </div>
+                  <div className="flex items-baseline justify-between gap-2 text-sm text-[#121212] mt-3">
+                    <span>Precio lista</span>
+                    <span className="tabular-nums font-medium">{formatArs(product.listPrice)}</span>
+                  </div>
 
-              <p className="tabular-nums text-xs font-medium text-[#B80322] mt-2">
-                Ahorrás {formatArs(transferSavings)} abonando por transferencia bancaria.
-              </p>
+                  <p className="tabular-nums text-xs font-medium text-[#B80322] mt-2">
+                    Ahorrás {formatArs(transferSavings)} abonando por transferencia bancaria.
+                  </p>
 
-              <p className="tabular-nums text-xs text-[#5A5550] mt-1">
-                O hasta 3 cuotas sin interés de {formatArs(product.installmentAmount)}
-                {priceMode === 'transfer' ? ' · Descuento aplicado en bolsa.' : ''}
-              </p>
-            </LiquidGlass>
+                  <p className="tabular-nums text-xs text-[#5A5550] mt-1">
+                    O hasta 3 cuotas sin interés de {formatArs(product.installmentAmount)}
+                    {priceMode === 'transfer' ? ' · Descuento aplicado en bolsa.' : ''}
+                  </p>
+                </LiquidGlass>
+              </>
+            )}
 
             {/* Color / variant switcher */}
-            <div className="mb-8">
+            <div className={isNala ? "my-4" : "mb-8"}>
               <p className="text-[11px] font-medium tracking-[0.14em] uppercase text-[#5A5550] mb-3">
-                Color seleccionado: <span className="text-[#121212]">{product.colorName}</span>
+                {isNala ? "Color" : <>Color seleccionado: <span className="text-[#121212]">{product.colorName}</span></>}
               </p>
               {variantGroup ? (
                 <div className="flex flex-wrap items-center gap-3">
@@ -387,33 +441,7 @@ export function ProductDetailPage() {
               )}
             </div>
 
-            {/* Measurements & material details */}
-            <dl className="space-y-4 text-sm mb-9">
-              <div>
-                <dt className="text-[11px] font-medium tracking-[0.12em] uppercase text-[#5A5550]">
-                  Medidas reales
-                </dt>
-                <dd className="tabular-nums text-[#121212] mt-0.5">{product.dimensions}</dd>
-              </div>
-              <div>
-                <dt className="text-[11px] font-medium tracking-[0.12em] uppercase text-[#5A5550]">
-                  Materialidad
-                </dt>
-                <dd className="text-[#121212] mt-0.5">{product.material}</dd>
-              </div>
-              <div>
-                <dt className="text-[11px] font-medium tracking-[0.12em] uppercase text-[#5A5550]">
-                  Correa &amp; uso
-                </dt>
-                <dd className="text-[#121212] mt-0.5">{product.strap}</dd>
-              </div>
-              <div>
-                <dt className="text-[11px] font-medium tracking-[0.12em] uppercase text-[#5A5550]">
-                  Capacidad
-                </dt>
-                <dd className="text-[#121212] mt-0.5">{product.capacityNote}</dd>
-              </div>
-            </dl>
+            {!isNala && <div className="mb-9">{details}</div>}
 
             <div className="flex flex-col gap-3">
               <button
@@ -457,6 +485,17 @@ export function ProductDetailPage() {
                 <span>Consultar a Chiara por WhatsApp</span>
               </a>
             </div>
+
+            {isNala && (
+              <section aria-labelledby="nala-details" className="mt-7 border-t border-[#DDD5CA] pt-5">
+                <h2 id="nala-details" className="font-serif text-2xl leading-[1.1] text-ink">Detalles de la Nala</h2>
+                <p className="my-3 text-base leading-[1.5] text-ink-muted">{product.curatorialNote}</p>
+                {details}
+                <Link to="/retiros" className="editorial-link mt-3 inline-flex min-h-11 items-center text-sm font-medium text-ink">
+                  Ver envíos y retiros
+                </Link>
+              </section>
+            )}
           </div>
         </div>
 
@@ -537,7 +576,6 @@ export function ProductDetailPage() {
             <LiquidGlass
               variant="panel"
               tone="light"
-              interactive={false}
               className="w-full px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] flex items-center justify-between gap-3"
             >
               <div className="min-w-0">

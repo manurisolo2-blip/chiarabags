@@ -28,7 +28,7 @@ export function GlassNavbar() {
         variant="pill"
         tone="light"
         aria-label="Navegación principal"
-        className="pointer-events-auto w-full max-w-[1600px] rounded-full px-3.5 md:px-8 py-1.5 md:py-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2"
+        className="pointer-events-auto shadow-[0_5px_20px_rgba(38,26,23,0.07)] w-full max-w-[1600px] rounded-full px-3.5 md:px-8 py-1.5 md:py-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2"
       >
         {/* Left zone: Colección & Sobre CH on desktop, menu toggle on mobile */}
         <div className="justify-self-start flex items-center">
@@ -54,7 +54,7 @@ export function GlassNavbar() {
                 onFocus={() => preloadRoute('/coleccion')}
                 className={({ isActive }) =>
                   `editorial-link inline-flex items-center min-h-[44px] text-[13px] font-medium tracking-[0.02em] transition-colors whitespace-nowrap ${
-                    isActive ? 'text-[#D90429]' : 'text-[#121212] hover:text-[#D90429]'
+                    isActive ? 'text-[#96223A]' : 'text-[#121212] hover:text-[#96223A]'
                   }`
                 }
               >
@@ -68,7 +68,7 @@ export function GlassNavbar() {
                 onFocus={() => preloadRoute('/sobre-ch')}
                 className={({ isActive }) =>
                   `editorial-link inline-flex items-center min-h-[44px] text-[13px] font-medium tracking-[0.02em] transition-colors whitespace-nowrap ${
-                    isActive ? 'text-[#D90429]' : 'text-[#121212] hover:text-[#D90429]'
+                    isActive ? 'text-[#96223A]' : 'text-[#121212] hover:text-[#96223A]'
                   }`
                 }
               >
@@ -101,7 +101,7 @@ export function GlassNavbar() {
             onFocus={() => preloadRoute('/retiros')}
             className={({ isActive }) =>
               `editorial-link hidden md:inline-flex items-center min-h-[44px] text-[13px] font-medium tracking-[0.02em] transition-colors whitespace-nowrap px-1 ${
-                isActive ? 'text-[#D90429]' : 'text-[#121212] hover:text-[#D90429]'
+                isActive ? 'text-[#96223A]' : 'text-[#121212] hover:text-[#96223A]'
               }`
             }
           >
@@ -115,7 +115,7 @@ export function GlassNavbar() {
               setSearchOpen(true);
             }}
             aria-label="Buscar carteras"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#121212] hover:text-[#D90429] hover:bg-[#121212]/5 transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.94] cursor-pointer"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#121212] hover:text-[#96223A] hover:bg-[#121212]/5 transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.94] cursor-pointer"
           >
             <Search className="w-[18px] h-[18px]" strokeWidth={1.7} />
           </button>
@@ -126,8 +126,9 @@ export function GlassNavbar() {
               setMobileOpen(false);
               setCartOpen(true);
             }}
+            id="navbar-cart-button"
             aria-label={`Abrir bolsa (${cartCount} ${cartCount === 1 ? 'pieza' : 'piezas'})`}
-            className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#121212] hover:text-[#D90429] hover:bg-[#121212]/5 transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.94] cursor-pointer"
+            className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#121212] hover:text-[#96223A] hover:bg-[#121212]/5 transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.94] cursor-pointer"
           >
             <ShoppingBag className="w-[18px] h-[18px]" strokeWidth={1.7} />
             <AnimatePresence>
@@ -178,7 +179,7 @@ export function GlassNavbar() {
                       onMouseEnter={() => preloadRoute(item.to)}
                       onFocus={() => preloadRoute(item.to)}
                       onClick={() => setMobileOpen(false)}
-                      className="w-full min-h-[44px] flex items-center text-left text-[15px] font-medium text-[#121212] hover:text-[#D90429] transition-colors cursor-pointer"
+                      className="w-full min-h-[44px] flex items-center text-left text-[15px] font-medium text-[#121212] hover:text-[#96223A] transition-colors cursor-pointer"
                     >
                       {item.label}
                     </Link>
