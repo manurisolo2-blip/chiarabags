@@ -126,6 +126,7 @@ export function GlassNavbar() {
               setMobileOpen(false);
               setCartOpen(true);
             }}
+            id="navbar-cart-button"
             aria-label={`Abrir bolsa (${cartCount} ${cartCount === 1 ? 'pieza' : 'piezas'})`}
             className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#121212] hover:text-[#D90429] hover:bg-[#121212]/5 transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.94] cursor-pointer"
           >

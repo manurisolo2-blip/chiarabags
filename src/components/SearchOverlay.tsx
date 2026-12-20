@@ -199,7 +199,7 @@ export function SearchOverlay() {
                     >
                       <img
                         src={product.studioImage}
-                        alt={product.name}
+                        alt=""
                         className="w-14 h-16 object-contain p-1 bg-[#EAE4DC] shrink-0"
                       />
                       <div className="flex-1 min-w-0">
