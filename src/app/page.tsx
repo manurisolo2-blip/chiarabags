@@ -1,3 +1,4 @@
+import { GlassOptics } from '../components/ui/GlassOptics';
 import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig, motion, useReducedMotion } from 'framer-motion';
@@ -110,10 +111,11 @@ function AppShell() {
 
   return (
     <>
+      <GlassOptics />
       <ScrollManager />
       <TabTitleManager />
       <GlassNavbar />
-      <main className="w-full min-h-screen bg-[#F6F4EF]">
+      <main className="w-full min-h-svh bg-[#F6F4EF]">
         <AnimatedRoutes />
       </main>
 

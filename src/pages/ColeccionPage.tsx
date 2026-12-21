@@ -27,19 +27,19 @@ export function ColeccionPage() {
   return (
     <div className="w-full bg-[#F6F4EF]">
       {gridOnly ? (
-        <div className="pt-20 px-6 md:px-10 lg:px-12">
+        <div className="pt-20 md:pt-24 px-4 md:px-10 lg:px-12">
           <Link to="/coleccion" className="inline-flex items-center min-h-11 text-sm text-[#514942] underline underline-offset-4">
-            Ver colección en el barral
+            Ver barral interactivo
           </Link>
         </div>
       ) : <ChiaraBagRail />}
 
-      <header id="catalogo" className="scroll-mt-36 w-full px-6 md:px-10 lg:px-12 pt-3 md:pt-8 mb-5 md:mb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-2 lg:gap-6">
+      <header id="catalogo" className="scroll-mt-36 mx-auto max-w-[100rem] w-full px-4 md:px-10 lg:px-12 pt-3 md:pt-8 mb-5 md:mb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-2 lg:gap-6">
         <div className="max-w-2xl">
-          <p className="text-[11px] font-medium tracking-[0.14em] uppercase text-[#92312D] mb-2">
-            Colección · {count} {count === 1 ? 'pieza' : 'piezas'}
+          <p className="text-[11px] font-medium tracking-[0.14em] uppercase text-accent-burgundy mb-2">
+            {count} {count === 1 ? 'pieza' : 'piezas'}
           </p>
-          <Heading className="display-heading text-4xl sm:text-5xl md:text-6xl font-semibold text-[#121212]">
+          <Heading className="display-heading text-4xl sm:text-5xl md:text-6xl font-medium text-[#121212]">
             {activeCategory === 'Todas' ? 'Todas las piezas' : activeCategory}
           </Heading>
         </div>

@@ -24,21 +24,21 @@ export function PickupPoints() {
   };
 
   const mailtoHref = `mailto:${BRAND_INFO.email}?subject=${encodeURIComponent(
-    'Pedido especial — CH. Chiara Bags',
+    'Pedido especial · CH. Chiara Bags',
   )}&body=${encodeURIComponent(buildConciergeText())}`;
 
   return (
     <div id="retiros" className="w-full">
       <section
         aria-label="Logística y puntos de retiro"
-        className="w-full px-6 md:px-10 lg:px-12 pb-20 md:pb-28"
+        className="w-full mx-auto max-w-[94rem] px-6 md:px-10 lg:px-12 pb-20 md:pb-28"
       >
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           <div className="lg:col-span-5">
-            <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#B80322] mb-4">
+            <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-accent-burgundy mb-4">
               Entregas y financiación
             </p>
-            <h1 className="display-heading text-4xl sm:text-5xl xl:text-6xl font-semibold text-[#121212] mb-6">
+            <h1 className="display-heading text-4xl sm:text-5xl xl:text-6xl font-medium text-espresso mb-6">
               Retiros en mano y envíos a todo el país
             </h1>
             <p className="text-[15px] text-[#5A5550] leading-relaxed max-w-md mb-8">
@@ -47,7 +47,7 @@ export function PickupPoints() {
             </p>
 
             <div className="space-y-3 text-sm">
-              <p className="text-[#B80322] font-semibold">
+              <p className="text-accent-burgundy font-semibold">
                 15% OFF abonando por transferencia bancaria
               </p>
               <p className="text-[#121212]">3 cuotas sin interés en todo el catálogo</p>
@@ -57,7 +57,7 @@ export function PickupPoints() {
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-12">
             {PICKUP_POINTS.map((point) => (
               <div key={point.city} className="space-y-2.5">
-                <div className="flex items-center gap-2 text-[#B80322]">
+                <div className="flex items-center gap-2 text-accent-burgundy">
                   <MapPin className="w-4 h-4 shrink-0" strokeWidth={1.7} />
                   <span className="text-[11px] font-medium tracking-[0.14em] uppercase">
                     {point.timing}
@@ -93,7 +93,7 @@ export function PickupPoints() {
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           <div className="lg:col-span-6">
             <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#E6D3CE] mb-4">
-              Pedido Especial · Atención directa
+              Pedido especial
             </p>
             <h2 className="display-heading text-4xl sm:text-5xl md:text-[3.4rem] font-semibold text-[#F6F4EF] mb-6">
               ¿Buscás algo en particular y no lo encontrás en la tienda?
@@ -124,8 +124,8 @@ export function PickupPoints() {
                 enterKeyHint="next"
                 value={modelIdea}
                 onChange={(e) => setModelIdea(e.target.value)}
-                placeholder="Ej. Bandolera mediana con correa ancha, tote para notebook..."
-                className="w-full bg-[#F6F4EF]/10 px-4 py-3.5 text-base md:text-sm text-[#F6F4EF] placeholder:text-[#E6D3CE]/75 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6D3CE] focus:bg-[#F6F4EF]/15 transition-colors"
+                placeholder="Ej. Bandolera mediana"
+                className="w-full rounded-xl border border-white/25 bg-[#F6F4EF]/10 px-4 py-3.5 text-base md:text-sm text-[#F6F4EF] placeholder:text-[#F6F4EF]/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6D3CE] focus:bg-[#F6F4EF]/15 transition-colors"
               />
             </div>
 
@@ -143,8 +143,8 @@ export function PickupPoints() {
                   enterKeyHint="next"
                   value={colorOrSize}
                   onChange={(e) => setColorOrSize(e.target.value)}
-                  placeholder="Negro, suela, bordo, natural..."
-                  className="w-full bg-[#F6F4EF]/10 px-4 py-3.5 text-base md:text-sm text-[#F6F4EF] placeholder:text-[#E6D3CE]/75 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6D3CE] focus:bg-[#F6F4EF]/15 transition-colors"
+                  placeholder="Ej. Suela"
+                  className="w-full rounded-xl border border-white/25 bg-[#F6F4EF]/10 px-4 py-3.5 text-base md:text-sm text-[#F6F4EF] placeholder:text-[#F6F4EF]/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6D3CE] focus:bg-[#F6F4EF]/15 transition-colors"
                 />
               </div>
 
@@ -161,8 +161,8 @@ export function PickupPoints() {
                   enterKeyHint="send"
                   value={budgetNote}
                   onChange={(e) => setBudgetNote(e.target.value)}
-                  placeholder="Uso diario, regalo, hasta $70.000..."
-                  className="w-full bg-[#F6F4EF]/10 px-4 py-3.5 text-base md:text-sm text-[#F6F4EF] placeholder:text-[#E6D3CE]/75 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6D3CE] focus:bg-[#F6F4EF]/15 transition-colors"
+                  placeholder="Ej. Para regalar"
+                  className="w-full rounded-xl border border-white/25 bg-[#F6F4EF]/10 px-4 py-3.5 text-base md:text-sm text-[#F6F4EF] placeholder:text-[#F6F4EF]/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6D3CE] focus:bg-[#F6F4EF]/15 transition-colors"
                 />
               </div>
             </div>
@@ -170,9 +170,9 @@ export function PickupPoints() {
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <button
                 type="submit"
-                className="min-h-[44px] inline-flex items-center gap-2.5 whitespace-nowrap px-7 py-3.5 rounded-full bg-[#F6F4EF] text-[#121212] text-[13px] font-medium tracking-[0.04em] hover:bg-[#D90429] hover:text-[#F6F4EF] transition-colors active:scale-[0.98] cursor-pointer"
+                className="min-h-[44px] inline-flex items-center gap-2.5 justify-center px-4 sm:px-6 py-3.5 rounded-full liquid-glass text-ink text-[13px] font-medium tracking-[0.04em] hover:bg-[#D90429] hover:text-[#F6F4EF] transition-colors active:scale-[0.98] cursor-pointer"
               >
-                <span>Hablar con Chiara por WhatsApp</span>
+                <span>Consultar por WhatsApp</span>
                 <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={1.6} />
               </button>
 

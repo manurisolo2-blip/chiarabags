@@ -125,7 +125,7 @@ export function CartDrawer() {
     const lines = cart.map((item) => {
       const unitPrice =
         priceMode === 'transfer' ? item.product.transferPrice : item.product.listPrice;
-      return `- ${item.quantity}x ${item.product.name} (${item.product.brand}) — ${formatArs(
+      return `- ${item.quantity}x ${item.product.name} (${item.product.brand}) · ${formatArs(
         unitPrice * item.quantity,
       )}`;
     });
@@ -195,7 +195,7 @@ export function CartDrawer() {
             <LiquidGlass
               variant="panel"
               tone="light"
-              className="w-full h-full flex flex-col md:rounded-l-2xl overflow-hidden"
+              className="w-full h-full flex flex-col md:rounded-l-3xl overflow-hidden"
             >
               <div className="md:hidden flex justify-center pt-2.5 pb-0.5" aria-hidden="true">
               <span className="w-9 h-1 rounded-full bg-[#121212]/15" />
@@ -242,7 +242,7 @@ export function CartDrawer() {
                         <img
                           src={product.studioImage}
                           alt={product.name}
-                          className="w-20 h-24 object-contain p-1.5 bg-[#EAE4DC] shrink-0"
+                          className="w-20 h-24 object-cover rounded-lg bg-[#EAE4DC] shrink-0"
                         />
 
                         <div className="flex-1 min-w-0">
@@ -254,7 +254,7 @@ export function CartDrawer() {
                           </h3>
                           <p
                             className={`tabular-nums text-xs font-medium mt-1 ${
-                              priceMode === 'transfer' ? 'text-[#B80322]' : 'text-[#121212]'
+                              priceMode === 'transfer' ? 'text-accent-burgundy' : 'text-[#121212]'
                             }`}
                           >
                             {formatArs(lineTotal)}
@@ -264,7 +264,7 @@ export function CartDrawer() {
                           </p>
 
                           <div className="flex items-center justify-between mt-3">
-                            <div className="inline-flex items-center bg-[#EAE4DC] rounded-full p-0.5">
+                            <div className="inline-flex items-center liquid-glass rounded-full p-0.5">
                               <button
                                 type="button"
                                 data-cart-decrement
@@ -318,11 +318,11 @@ export function CartDrawer() {
                         onClick={() => setPriceMode('transfer')}
                         className={`min-h-[44px] px-3 py-2 rounded-full text-xs text-center transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.97] cursor-pointer ${
                           priceMode === 'transfer'
-                            ? 'bg-[#D90429] text-[#F6F4EF] font-semibold'
-                            : 'bg-[#EAE4DC] text-[#121212] hover:bg-[#E6D3CE]'
+                            ? 'bg-accent-burgundy text-canvas font-semibold'
+                            : 'liquid-glass text-ink'
                         }`}
                       >
-                        Transferencia 15% OFF
+                        Transferencia 15% off
                       </button>
 
                       <button
@@ -332,7 +332,7 @@ export function CartDrawer() {
                         className={`min-h-[44px] px-3 py-2 rounded-full text-xs text-center transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.97] cursor-pointer ${
                           priceMode === 'list'
                             ? 'bg-[#121212] text-[#F6F4EF] font-medium'
-                            : 'bg-[#EAE4DC] text-[#121212] hover:bg-[#E6D3CE]'
+                            : 'liquid-glass text-ink'
                         }`}
                       >
                         3 cuotas sin interés
@@ -356,7 +356,7 @@ export function CartDrawer() {
                             className={`min-h-[44px] px-4 py-1.5 rounded-full text-xs transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.97] cursor-pointer ${
                               selected
                                 ? 'bg-[#121212] text-[#F6F4EF] font-medium'
-                                : 'bg-[#EAE4DC] text-[#121212] hover:bg-[#E6D3CE]'
+                                : 'liquid-glass text-ink'
                             }`}
                           >
                             {option}
@@ -370,12 +370,12 @@ export function CartDrawer() {
             </div>
 
             {cart.length > 0 && (
-              <div className="px-6 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] bg-[#EAE4DC] space-y-4">
+              <div className="px-6 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] bg-white/35 space-y-4">
                 <div className="space-y-1.5">
                   <div className="flex items-baseline justify-between gap-2">
                     <span
                       className={`text-xs font-medium uppercase tracking-[0.08em] ${
-                        priceMode === 'transfer' ? 'text-[#B80322]' : 'text-[#121212]'
+                        priceMode === 'transfer' ? 'text-accent-burgundy' : 'text-[#121212]'
                       }`}
                     >
                       {priceMode === 'transfer'
@@ -384,7 +384,7 @@ export function CartDrawer() {
                     </span>
                     <span
                       className={`tabular-nums text-xl font-semibold ${
-                        priceMode === 'transfer' ? 'text-[#B80322]' : 'text-[#121212]'
+                        priceMode === 'transfer' ? 'text-accent-burgundy' : 'text-[#121212]'
                       }`}
                     >
                       {formatArs(activeTotal)}
@@ -394,7 +394,7 @@ export function CartDrawer() {
                   <div className="flex items-baseline justify-between gap-2 text-xs text-[#5A5550]">
                     {priceMode === 'transfer' ? (
                       <>
-                        <span className="tabular-nums font-medium text-[#B80322]">
+                        <span className="tabular-nums font-medium text-accent-burgundy">
                           Ahorrás {formatArs(transferSavings)} por transferencia
                         </span>
                         <span className="tabular-nums text-[#5A5550]">
@@ -406,7 +406,7 @@ export function CartDrawer() {
                         <span className="tabular-nums">
                           3 cuotas sin interés de {formatArs(installmentAmount)}
                         </span>
-                        <span className="tabular-nums font-medium text-[#B80322]">
+                        <span className="tabular-nums font-medium text-accent-burgundy">
                           {formatArs(transferSubtotal)} transf.
                         </span>
                       </>
@@ -418,7 +418,7 @@ export function CartDrawer() {
                   href={whatsappCheckoutHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 whitespace-nowrap px-6 py-3.5 rounded-full bg-[#121212] text-[#F6F4EF] text-[13px] font-medium tracking-[0.04em] hover:bg-[#D90429] transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.97]"
+                  className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 whitespace-nowrap px-6 py-3.5 rounded-full glass-ink text-[13px] font-medium tracking-[0.04em] hover:bg-[#D90429] transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.97]"
                 >
                   <span>Finalizar pedido por WhatsApp</span>
                   <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={1.6} />

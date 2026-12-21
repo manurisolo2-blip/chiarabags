@@ -18,15 +18,15 @@ export function AboutChiara() {
           initial={prefersReduced ? false : { opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
           className="lg:col-span-5"
         >
-          <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#B80322] mb-4">
+          <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-accent-burgundy mb-4">
             Sobre CH
           </p>
 
-          <h1 className="display-heading text-4xl sm:text-5xl xl:text-6xl font-semibold text-[#121212] mb-8">
-            Curaduría en primera persona
+          <h1 className="display-heading text-4xl sm:text-5xl xl:text-6xl font-medium text-espresso mb-8">
+            Cómo elijo cada cartera
           </h1>
 
           <div className="space-y-5 text-[15px] md:text-base text-[#5A5550] leading-[1.72]">
@@ -42,7 +42,7 @@ export function AboutChiara() {
               Marcas seleccionadas en tienda
             </p>
             <p className="font-serif text-xl md:text-2xl text-[#121212] leading-snug">
-              {CURATED_BRANDS.join(' · ')}
+              {CURATED_BRANDS.join(', ')}
             </p>
           </LiquidGlass>
         </motion.div>
@@ -52,7 +52,7 @@ export function AboutChiara() {
             initial={prefersReduced ? false : { opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
             className="col-span-7 bg-[#EAE4DC] aspect-[4/5] overflow-hidden"
           >
             <img
@@ -70,7 +70,7 @@ export function AboutChiara() {
             initial={prefersReduced ? false : { opacity: 0, y: 28 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.85, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.4, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
             className="col-span-5 pt-14 md:pt-24"
           >
             <div className="bg-[#EAE4DC] aspect-[4/5] overflow-hidden">

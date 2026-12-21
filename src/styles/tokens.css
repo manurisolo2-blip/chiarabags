@@ -21,13 +21,11 @@
   --color-foreground: #121212;
   --color-muted-foreground: #5A5550;
 
-  --glass-bg: rgba(246, 244, 239, 0.87);
-  --glass-border: rgba(255, 255, 255, 0.78);
-  --glass-blur: blur(12px) saturate(112%);
-
-  --glass-nav-bg: rgba(246, 244, 239, 0.92);
-  --glass-nav-blur: blur(14px) saturate(112%);
-
+  --glass-bg: rgb(255 251 245 / 43%);
+  --glass-panel: rgb(255 252 247 / 71%);
+  --glass-edge: rgb(255 255 255 / 80%);
+  --glass-blur: blur(15px) saturate(135%);
+  --glass-shadow: 0 4px 14px rgb(46 27 14 / 7%), 0 1px 3px rgb(46 27 14 / 8%);
 
   --font-display: 'Bodoni Moda', 'Instrument Serif', serif;
   --font-sans: 'Plus Jakarta Sans', 'Geist', sans-serif;

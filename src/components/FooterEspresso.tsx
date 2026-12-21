@@ -1,110 +1,80 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
+import { animate, motion, useMotionValue, useReducedMotion } from 'framer-motion';
+import { Mail } from 'lucide-react';
 import { BRAND_INFO, buildWhatsAppLink } from '../data/products';
-import { ChLogo } from './ChLogo';
+
+function BagCharm() {
+  const [black, setBlack] = useState(false);
+  const reduced = useReducedMotion();
+  const angle = useMotionValue(0);
+
+  function swing(impulse: number) {
+    if (reduced) return;
+    // Add momentum at the pivot instead of resetting the bag on every touch.
+    const velocity = Math.max(-185, Math.min(185, angle.getVelocity() + impulse));
+    animate(angle, 0, {
+      type: 'spring', velocity, stiffness: 92, damping: 4.2,
+      mass: 1, restDelta: .035, restSpeed: .16,
+    });
+  }
+
+  return (
+    <button className="footer-charm" aria-label="Cambiar la cartera de la firma" type="button"
+      onPointerEnter={event => {
+        if (event.pointerType !== 'mouse') return;
+        const { left, width } = event.currentTarget.getBoundingClientRect();
+        swing(event.clientX < left + width / 2 ? -105 : 105);
+      }}
+      onClick={() => {
+        setBlack(value => !value);
+        swing(angle.getVelocity() < 0 ? -145 : 145);
+      }}>
+      <motion.span aria-hidden style={{ rotate: reduced ? 0 : angle }}>
+        <img loading="lazy" src="/bags/rail/cartera-dalk.webp" alt="" draggable={false} className={black ? '' : 'is-visible'} />
+        <img loading="lazy" src="/bags/rail/bolso-adele-negro.webp" alt="" draggable={false} className={black ? 'is-visible' : ''} />
+      </motion.span>
+    </button>
+  );
+}
 
 export function FooterEspresso() {
   const alertsHref = buildWhatsAppLink(
     'Hola Chiara! Quiero sumarme a los avisos cuando ingresen modelos nuevos a CH. Chiara Bags.',
   );
-
   return (
-    <footer className="relative z-10 w-full bg-[#261A17] text-[#F6F4EF] pt-20 pb-32 md:pb-24 px-6 md:px-10 lg:px-12">
-      <div className="w-full">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-10 mb-16 md:mb-24">
-          <div className="space-y-7 max-w-2xl">
-            <div className="flex items-center gap-2">
-              <Link to="/" aria-label="CH. Chiara Bags Inicio" className="-ml-6 rounded-sm">
-                <ChLogo tone="light" size="lg" />
-              </Link>
-              <svg aria-hidden="true" className="pointer-events-none text-[#E6C8A9]" width="94" height="24" viewBox="0 0 94 24">
-                <path d="M0 12h57m22 0h15" stroke="currentColor" opacity=".45" />
-                <path d="M68 1Q69 11 76 12Q69 13 68 23Q67 13 60 12Q67 11 68 1Z" fill="currentColor" />
-              </svg>
-            </div>
-            <p className="display-heading text-3xl sm:text-4xl md:text-5xl font-semibold text-[#F6F4EF]">
-              {BRAND_INFO.closingTagline}
-            </p>
-          </div>
-
-          <div className="w-full max-w-sm">
-            <p className="text-[11px] font-medium tracking-[0.16em] uppercase text-[#E6D3CE] mb-3">
-              Avisos de ingresos
-            </p>
-            <p className="text-sm text-[#E6D3CE]/85 leading-relaxed mb-5">
-              Te avisamos directo por WhatsApp cuando entra mercadería nueva o reposición de stock.
-            </p>
-            <div className="flex flex-wrap items-center gap-3">
-              <a
-                href={alertsHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="min-h-[44px] inline-flex items-center gap-2 whitespace-nowrap px-6 py-2.5 rounded-full bg-[#F6F4EF] text-[#121212] text-[13px] font-medium tracking-[0.03em] hover:bg-[#D90429] hover:text-[#F6F4EF] transition-colors active:scale-[0.97]"
-              >
-                <span>Recibir ingresos por WhatsApp</span>
-                <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={1.7} />
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-10 mb-14">
-          <nav aria-label="Navegación pie de página" className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-            <Link
-              to="/coleccion"
-              className="min-h-[44px] inline-flex items-center whitespace-nowrap py-2 text-[#F6F4EF]/90 hover:text-[#D90429] transition-colors"
-            >
-              Colección
-            </Link>
-            <Link
-              to="/sobre-ch"
-              className="min-h-[44px] inline-flex items-center whitespace-nowrap py-2 text-[#F6F4EF]/90 hover:text-[#D90429] transition-colors"
-            >
-              Sobre CH
-            </Link>
-            <Link
-              to="/retiros"
-              className="min-h-[44px] inline-flex items-center whitespace-nowrap py-2 text-[#F6F4EF]/90 hover:text-[#D90429] transition-colors"
-            >
-              Retiros y envíos
-            </Link>
-            <Link
-              to="/retiros#pedido-especial"
-              className="min-h-[44px] inline-flex items-center whitespace-nowrap py-2 text-[#F6F4EF]/90 hover:text-[#D90429] transition-colors"
-            >
-              Pedido Especial
-            </Link>
-          </nav>
-
-          <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-[#E6D3CE]">
-            <a
-              href={BRAND_INFO.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="min-h-[44px] inline-flex items-center whitespace-nowrap py-2 hover:text-[#F6F4EF] transition-colors"
-            >
-              Instagram {BRAND_INFO.instagram}
-            </a>
-            <a
-              href={`mailto:${BRAND_INFO.email}`}
-              className="min-h-[44px] inline-flex items-center whitespace-nowrap py-2 hover:text-[#F6F4EF] transition-colors"
-            >
-              {BRAND_INFO.email}
-            </a>
-            <a
-              href={buildWhatsAppLink('Hola Chiara! Te escribo desde la web de CH. Chiara Bags.')}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="tabular-nums min-h-[44px] inline-flex items-center whitespace-nowrap py-2 hover:text-[#F6F4EF] transition-colors"
-            >
-              WhatsApp {BRAND_INFO.whatsappDisplay}
-            </a>
-          </div>
-        </div>
-
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#E6D3CE]/70">
-          <p>CH. Chiara Bags · Carteras &amp; marroquinería</p>
-          <p>Nueva Córdoba · Arroyito · Río Tercero · Envíos a todo el país</p>
+    <footer className="espresso-footer">
+      <div className="footer-signature">
+        <Link to="/" aria-label="Chiara Bags, inicio"><span>Chiara</span> <span>Bags</span></Link>
+        <BagCharm />
+      </div>
+      <div className="footer-links">
+        <nav aria-label="Pie de página">
+          <Link to="/coleccion">Colección</Link>
+          <Link to="/sobre-ch">Sobre CH</Link>
+          <Link to="/retiros">Retiros y envíos</Link>
+          <Link to="/retiros#pedido-especial">Pedido especial</Link>
+          <a href={alertsHref} target="_blank" rel="noopener noreferrer" title="Recibir avisos por WhatsApp">Avisos de ingresos</a>
+        </nav>
+        <div className="footer-contact">
+          <a href={BRAND_INFO.instagramUrl} target="_blank" rel="noopener noreferrer"
+            aria-label="Instagram de Chiara Bags" title="Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7">
+              <rect x="3" y="3" width="18" height="18" rx="5.5" />
+              <circle cx="12" cy="12" r="4.25" />
+              <circle cx="17.6" cy="6.5" r="1.1" fill="currentColor" stroke="none" />
+            </svg>
+          </a>
+          <a href={'mailto:' + BRAND_INFO.email} aria-label="Enviar un correo a Chiara" title="Correo">
+            <Mail aria-hidden strokeWidth={1.6} />
+          </a>
+          <a href={buildWhatsAppLink('Hola Chiara! Te escribo desde la web de CH. Chiara Bags.')}
+            target="_blank" rel="noopener noreferrer" aria-label="Escribir a Chiara por WhatsApp" title="WhatsApp">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7.1 20.2 2.5 21.5l1.3-4.7a9.45 9.45 0 1 1 3.3 3.4Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+              <path fill="currentColor" d="M8 7.1c.4-.4 1.3-.5 1.65-.1l1.17 2.62c.17.41-.2.83-.85 1.5-.42.41.84 1.81 1.34 2.21.72.62 1.93 1.42 2.27 1.01l.94-1.14c.23-.29.47-.29.88-.11l2.18 1.05c.42.22.3 1.38-.2 2.03-.78.99-2.25 1.42-4.73.31-2.65-1.2-4.51-3.37-5.41-5.24C6.45 9.5 6.94 8 8 7.1Z" />
+            </svg>
+          </a>
         </div>
       </div>
     </footer>

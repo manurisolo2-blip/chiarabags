@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, Check, ChevronDown, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronDown, Images, SlidersHorizontal, X } from 'lucide-react';
 import {
   CATEGORIES,
   Category,
@@ -18,36 +18,6 @@ interface LookbookGridProps {
   onCategoryChange: (cat: Category) => void;
   priceMode: PriceMode;
   onPriceModeChange: (mode: PriceMode) => void;
-}
-
-const ASYMMETRIC_SPANS_ALL = [
-  'lg:col-span-7',
-  'lg:col-span-5 lg:pt-14',
-  'lg:col-span-4 lg:pt-6',
-  'lg:col-span-8',
-  'lg:col-span-5',
-  'lg:col-span-3 lg:pt-12',
-  'lg:col-span-4 lg:pt-4',
-];
-
-function getLayoutClasses(index: number, totalCount: number) {
-  if (totalCount === 7) {
-    return {
-      colClass: ASYMMETRIC_SPANS_ALL[index % ASYMMETRIC_SPANS_ALL.length],
-      aspectClass: index === 0 || index === 3 ? 'aspect-[5/4]' : 'aspect-[4/5]',
-    };
-  }
-  if (totalCount === 1) {
-    return { colClass: 'lg:col-span-7', aspectClass: 'aspect-[5/4]' };
-  }
-  if (totalCount === 2) {
-    return index === 0
-      ? { colClass: 'lg:col-span-7', aspectClass: 'aspect-[5/4]' }
-      : { colClass: 'lg:col-span-5 lg:pt-12', aspectClass: 'aspect-[4/5]' };
-  }
-  return index % 3 === 0
-    ? { colClass: 'lg:col-span-6', aspectClass: 'aspect-[5/4]' }
-    : { colClass: 'lg:col-span-3 lg:pt-10', aspectClass: 'aspect-[4/5]' };
 }
 
 function getCategoryCount(category: Category): number {
@@ -147,10 +117,10 @@ export function LookbookGrid({
     <section
       id="coleccion"
       aria-label="Catálogo curado"
-      className="w-full px-6 md:px-10 lg:px-12 pb-24"
+      className="max-w-[100rem] mx-auto w-full px-4 md:px-10 lg:px-12 scroll-mt-28 pb-24"
     >
       {/* Integrated non-sticky header controls */}
-      <div className="mb-6 md:mb-10 flex flex-col lg:flex-row lg:items-center justify-between gap-2 lg:gap-4">
+      <div className="mb-6 md:mb-9 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div ref={dropdownRef} className="relative flex items-center gap-1 z-30">
           <button
             ref={triggerRef}
@@ -160,7 +130,7 @@ export function LookbookGrid({
             aria-expanded={menuOpen}
             aria-controls="category-filter-listbox"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="min-h-[44px] min-w-0 w-full sm:w-auto sm:min-w-[270px] justify-between inline-flex items-center gap-3 px-4 py-2 rounded-full liquid-glass text-[#121212] hover:bg-[#EAE4DC]/80 transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.98] cursor-pointer"
+            className="min-h-[44px] min-w-0 w-full sm:w-auto sm:min-w-[210px] lg:min-w-[270px] justify-between inline-flex items-center gap-3 px-4 py-2 rounded-full liquid-glass text-[#121212] hover:bg-[#EAE4DC]/80 transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.98] cursor-pointer"
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
               <SlidersHorizontal className="w-4 h-4 text-[#5A5550] shrink-0" strokeWidth={1.7} />
@@ -292,9 +262,9 @@ export function LookbookGrid({
           </div>
         </motion.div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-x-7 gap-y-16 lg:gap-y-24 items-start">
-          {filteredProducts.map((product, index) => {
-            const { colClass, aspectClass } = getLayoutClasses(index, filteredProducts.length);
+        <div className={`grid grid-cols-2 gap-x-4 sm:gap-x-6 gap-y-10 md:gap-y-14 ${activeCategory === 'Todas' ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+          {filteredProducts.map((product) => {
+            const featured = activeCategory === 'Todas' && product.slug === 'bandolera-nala';
             const activePrice =
               priceMode === 'transfer' ? product.transferPrice : product.listPrice;
             const isFlipped = flippedIds.has(product.id);
@@ -302,28 +272,26 @@ export function LookbookGrid({
             return (
               <motion.article
                 key={product.id}
-                initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+                initial={prefersReduced ? false : { opacity: 0, y: 9 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.1 }}
-                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-                className={`${colClass} group`}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                className={featured ? 'group min-w-0 col-span-2 lookbook-lead' : 'group min-w-0'}
               >
-                <div className={`relative bg-[#EAE4DC] overflow-hidden ${aspectClass}`}>
+                <div className="lookbook-frame relative bg-surface overflow-hidden aspect-[4/5]">
                   <Link
                     to={`/coleccion/${product.slug}`}
                     state={{ category: activeCategory }}
                     data-cursor="VER PIEZA"
                     aria-label={`Ver detalles de ${product.name} (${product.brand})`}
-                    className="block w-full h-full p-5 sm:p-7 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#121212]"
+                    className="block w-full h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#121212]"
                   >
                     <img
                       src={product.studioImage}
                       alt={`${product.name} de ${product.brand} vista estudio`}
                       width={750}
                       height={1000}
-                      className={`w-full h-full object-contain transition-[transform,opacity] duration-500 ease-out [@media(hover:hover)]:group-hover:scale-[1.03] [@media(hover:hover)]:group-hover:opacity-0 ${
-                        isFlipped ? 'opacity-0' : 'opacity-100'
-                      }`}
+                      className="w-full h-full object-cover transition-transform duration-500 ease-out [@media(hover:hover)]:group-hover:scale-[1.025]"
                       loading="lazy"
                       decoding="async"
                     />
@@ -341,19 +309,6 @@ export function LookbookGrid({
                       decoding="async"
                     />
 
-                    <AnimatePresence>
-                      {priceMode === 'transfer' && (
-                        <motion.span
-                          initial={{ opacity: 0, y: -4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -4 }}
-                          transition={{ duration: 0.2 }}
-                          className="tabular-nums absolute top-4 left-4 z-10 px-2.5 py-1 rounded-full bg-[#D90429] text-[#F6F4EF] text-xs font-semibold tracking-[0.08em] uppercase whitespace-nowrap"
-                        >
-                          15% OFF
-                        </motion.span>
-                      )}
-                    </AnimatePresence>
                   </Link>
 
                   <button
@@ -365,22 +320,20 @@ export function LookbookGrid({
                         ? `Ver foto de estudio de ${product.name}`
                         : `Ver foto en uso de ${product.name}`
                     }
-                    className="lg:hidden inline-flex items-center justify-center absolute bottom-3 right-3 z-10 min-w-[44px] min-h-[44px] px-3.5 rounded-full liquid-glass text-[#121212] text-xs font-semibold tracking-[0.08em] uppercase whitespace-nowrap shadow-sm active:scale-[0.95] cursor-pointer"
+                    hidden={featured}
+                    className="[@media(hover:hover)_and_(pointer:fine)]:hidden flex items-center justify-center absolute right-1.5 bottom-1.5 size-11 rounded-full liquid-glass text-ink aria-pressed:text-accent-burgundy"
                   >
-                    {isFlipped ? 'Estudio' : 'En uso'}
+                    <Images aria-hidden size={17} strokeWidth={1.6} />
                   </button>
                 </div>
 
-                <div className="pt-4 flex items-baseline justify-between gap-4">
+                <div className="lookbook-info pt-4 flex flex-col gap-2">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-1">
-                      <span className="text-[11px] font-medium tracking-[0.12em] uppercase text-[#5A5550]">
+                      <span className="text-xs font-medium text-ink-muted">
                         {product.brand}
                       </span>
-                      <span aria-hidden="true" className="text-[#5A5550]/60 text-[11px]">
-                        ·
-                      </span>
-                      <span className="text-[11px] font-normal text-[#5A5550]">
+                      <span className="hidden sm:inline text-[11px] font-normal text-ink-muted">
                         {product.capacityTag}
                       </span>
                       {product.linkedVariantId && (
@@ -391,18 +344,18 @@ export function LookbookGrid({
                         />
                       )}
                     </div>
-                    <h2 className="font-serif text-[1.4rem] md:text-[1.6rem] leading-tight text-[#121212] group-hover:text-[#D90429] transition-colors">
+                    <h2 className="font-serif text-[1.14rem] sm:text-[1.35rem] md:text-[1.48rem] leading-tight text-[#121212] group-hover:text-accent-burgundy transition-colors">
                       <Link
                         to={`/coleccion/${product.slug}`}
                         state={{ category: activeCategory }}
-                        className="min-h-[44px] inline-flex items-center text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#121212] rounded-sm"
+                        className="min-h-[max(44px,2.5em)] inline-flex items-start text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#121212] rounded-sm"
                       >
                         {product.name}
                       </Link>
                     </h2>
                   </div>
 
-                  <div className="text-right shrink-0">
+                  <div className="shrink-0">
                     <AnimatePresence mode="wait">
                       <motion.div
                         key={`${product.id}-${priceMode}`}
@@ -411,8 +364,9 @@ export function LookbookGrid({
                         exit={prefersReduced ? undefined : { opacity: 0, y: -4 }}
                         transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                       >
-                        <p className="tabular-nums text-base md:text-lg font-medium text-[#121212]">
+                        <p className="tabular-nums text-sm sm:text-base md:text-lg font-semibold text-[#121212]">
                           {formatArs(activePrice)}
+                          {priceMode === 'transfer' && <span className="block text-xs font-normal text-accent-burgundy">con transferencia</span>}
                         </p>
                         {priceMode === 'transfer' ? (
                           <p className="tabular-nums text-xs text-[#48423D]">

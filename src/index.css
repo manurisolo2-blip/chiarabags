@@ -1,5 +1,9 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
+@import "./styles/glass.css";
+@import "./styles/storefront.css";
+@import "./styles/search.css";
+@import "./styles/footer.css";
 
 @theme {
   --font-serif: 'Bodoni Moda', 'Instrument Serif', serif;
@@ -18,6 +22,7 @@
   --color-ink: var(--ink-primary);
   --color-ink-muted: var(--ink-secondary);
   --color-accent: var(--accent-electric);
+  --color-accent-burgundy: var(--accent-burgundy);
   --color-accent-deep: var(--accent-electric-deep);
   --color-blush: var(--accent-blush);
 }
@@ -62,175 +67,13 @@
   }
 }
 
-.liquid-glass {
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
-  box-shadow:
-    0 12px 32px rgba(18, 18, 18, 0.08),
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.92),
-    inset 0 -1px 1px rgba(18, 18, 18, 0.06);
-}
-
-.liquid-glass-nav {
-  background: var(--glass-nav-bg);
-  backdrop-filter: var(--glass-nav-blur);
-  -webkit-backdrop-filter: var(--glass-nav-blur);
-  border: 1px solid rgba(255, 255, 255, 0.82);
-  box-shadow:
-    0 14px 36px rgba(18, 18, 18, 0.09),
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.92),
-    inset 0 -1px 1px rgba(18, 18, 18, 0.06);
-}
-
-:where(.liquid-glass-surface > :not(.lg-optics)) {
-  position: relative;
-  z-index: 1;
-}
-
-.lg-optics {
-  z-index: -1;
-}
-
-.lg-refract {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-}
-
-[data-lg-variant="pill"] .lg-refract {
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-}
-
-[data-lg-variant="panel"] .lg-refract {
-  backdrop-filter: var(--glass-nav-blur);
-  -webkit-backdrop-filter: var(--glass-nav-blur);
-}
-
-[data-lg-variant="subtle"] .lg-refract {
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-}
-
-[data-lg-tone="light"] .lg-refract {
-  background: rgba(246, 244, 239, 0.9);
-  box-shadow:
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.92),
-    inset 0 -1px 1px rgba(18, 18, 18, 0.07),
-    inset 1px 0 1px rgba(255, 255, 255, 0.45);
-}
-
-[data-lg-tone="light"][data-lg-variant="panel"] .lg-refract {
-  background: rgba(246, 244, 239, 0.96);
-}
-
-[data-lg-tone="light"][data-lg-variant="subtle"] .lg-refract {
-  background: rgba(246, 244, 239, 0.88);
-}
-
-[data-lg-tone="dark"] .lg-refract {
-  background: rgba(28, 20, 18, 0.64);
-  box-shadow:
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.28),
-    inset 0 -1px 1px rgba(0, 0, 0, 0.36),
-    inset 1px 0 1px rgba(255, 255, 255, 0.14);
-}
-
-.lg-sheen {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(155deg, rgb(255 255 255 / 18%), transparent 58%);
-}
-
-.lg-rim {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  background:
-    radial-gradient(
-      220px circle at 50% 0%,
-      rgba(255, 255, 255, 0.96) 0%,
-      rgba(255, 255, 255, 0.36) 55%,
-      rgba(255, 255, 255, 0.16) 100%
-    ),
-    linear-gradient(
-      145deg,
-      rgba(255, 255, 255, 0.85) 0%,
-      rgba(214, 199, 178, 0.32) 48%,
-      rgba(18, 18, 18, 0.08) 100%
-    );
-}
-
-[data-lg-tone="dark"] .lg-rim {
-  background:
-    radial-gradient(
-      220px circle at 50% 0%,
-      rgba(246, 244, 239, 0.62) 0%,
-      rgba(230, 211, 206, 0.22) 55%,
-      rgba(255, 255, 255, 0.08) 100%
-    ),
-    linear-gradient(
-      145deg,
-      rgba(246, 244, 239, 0.36) 0%,
-      rgba(217, 4, 41, 0.18) 52%,
-      rgba(246, 244, 239, 0.14) 100%
-    );
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .liquid-glass,
-  .liquid-glass-nav,
-  .lg-refract {
-    background: var(--bg-canvas) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    border-color: rgba(18, 18, 18, 0.14);
-  }
-
-  [data-lg-tone="dark"] .lg-refract {
-    background: var(--bg-editorial-dark) !important;
-  }
-
-  .lg-sheen {
-    display: none;
-  }
-}
-
-@media (prefers-contrast: more) {
-  .liquid-glass,
-  .liquid-glass-nav,
-  .lg-refract {
-    background: var(--bg-canvas) !important;
-    border: 1.5px solid var(--ink-primary);
-  }
-
-  [data-lg-tone="dark"] .lg-refract {
-    background: var(--bg-editorial-dark) !important;
-    border: 1.5px solid var(--bg-canvas);
-  }
-}
-
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
 .display-heading {
   font-family: var(--font-display);
-  line-height: 0.96;
+  line-height: 1.06;
   letter-spacing: -0.025em;
   font-style: normal;
   font-optical-sizing: auto;
@@ -302,48 +145,4 @@
     transition-duration: 150ms !important;
     transition-timing-function: ease !important;
   }
-}
-
-.chiara-hero-monogram {
-  position: absolute;
-  z-index: -1;
-  top: -0.35em;
-  right: 0;
-  font: 500 clamp(7rem, 23vw, 20rem)/1 var(--font-display);
-  letter-spacing: -0.07em;
-  color: var(--accent-burgundy);
-  opacity: 0.075;
-  pointer-events: none;
-  user-select: none;
-}
-
-.chiara-window-light {
-  position: relative;
-  isolation: isolate;
-}
-
-/* The halo sits behind the opaque photograph and below the text layer. */
-.chiara-window-light::before {
-  content: "";
-  position: absolute;
-  inset: -24% -23%;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(ellipse at 57% 43%, #fffdf6 24%, transparent 71%);
-  opacity: 0.76;
-}
-
-@supports (animation-timeline: scroll()) {
-  @media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .chiara-window-light::before {
-      animation: window-light linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0px 220px;
-    }
-  }
-}
-
-@keyframes window-light {
-  from { transform: translateY(0); opacity: 0.76; }
-  to { transform: translateY(-8px); opacity: 0; }
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, Check, MessageCircle, ShoppingBag, X } from 'lucide-react';
+import { ArrowLeft, Check, MessageCircle, ShoppingBag, X, ZoomIn } from 'lucide-react';
 import { LiquidGlass } from '../components/ui/liquid-glass';
 import { useStore } from '../context/StoreContext';
 import {
@@ -23,25 +23,25 @@ export function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const product = slug ? getProductBySlug(slug) : undefined;
   const isNala = product?.id === 'bandolera-nala';
-  const { priceMode, cartCount, addToCart, setCartOpen, setStickyBuyBarActive } = useStore();
+  const { priceMode, setPriceMode, cartCount, addToCart, setCartOpen, setStickyBuyBarActive } = useStore();
 
   const [zoomImage, setZoomImage] = useState<string | null>(null);
   const [justAdded, setJustAdded] = useState(false);
-  const [mobileSlide, setMobileSlide] = useState<0 | 1>(0);
+  const [slide, setSlide] = useState<0 | 1>(0);
   const [ctaOutOfView, setCtaOutOfView] = useState(false);
   const [footerVisible, setFooterVisible] = useState(false);
 
   const timerRef = useRef<number | null>(null);
   const inlineCtaRef = useRef<HTMLButtonElement>(null);
-  const mobileGalleryRef = useRef<HTMLDivElement>(null);
+  const galleryRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setZoomImage(null);
     setJustAdded(false);
-    setMobileSlide(0);
+    setSlide(0);
     setCtaOutOfView(false);
-    if (mobileGalleryRef.current) {
-      mobileGalleryRef.current.scrollLeft = 0;
+    if (galleryRef.current) {
+      galleryRef.current.scrollLeft = 0;
     }
     return () => {
       if (timerRef.current !== null) {
@@ -54,7 +54,7 @@ export function ProductDetailPage() {
 
   useEffect(() => {
     if (!product) {
-      document.title = 'Pieza no encontrada — CH. Chiara Bags';
+      document.title = 'Pieza no encontrada · CH. Chiara Bags';
       return;
     }
     document.title = `${product.name} · ${formatArs(product.transferPrice)} | CH. Chiara Bags`;
@@ -138,7 +138,7 @@ export function ProductDetailPage() {
   if (!product) {
     return (
       <section className="w-full px-6 md:px-10 lg:px-12 pt-36 pb-28 min-h-[70vh] flex flex-col items-start justify-center">
-        <p className="text-[11px] font-medium tracking-[0.16em] uppercase text-[#B80322] mb-3">
+        <p className="text-sm font-medium text-accent-burgundy mb-3">
           Pieza no encontrada
         </p>
         <h1 className="display-heading text-4xl sm:text-5xl font-semibold text-[#121212] mb-6">
@@ -146,7 +146,7 @@ export function ProductDetailPage() {
         </h1>
         <Link
           to="/coleccion"
-          className="min-h-[44px] inline-flex items-center gap-2 whitespace-nowrap px-7 py-3 rounded-full bg-[#121212] text-[#F6F4EF] text-[13px] font-medium hover:bg-[#D90429] transition-colors"
+          className="min-h-[44px] inline-flex items-center gap-2 whitespace-nowrap px-7 py-3 rounded-full glass-ink text-[14px] font-medium hover:bg-[#D90429] transition-colors"
         >
           <ArrowLeft className="w-4 h-4 shrink-0" strokeWidth={1.6} />
           <span>Volver al catálogo</span>
@@ -182,9 +182,9 @@ export function ProductDetailPage() {
     }, 2400);
   };
 
-  const selectMobileSlide = (idx: 0 | 1) => {
-    setMobileSlide(idx);
-    const el = mobileGalleryRef.current;
+  const selectSlide = (idx: 0 | 1) => {
+    setSlide(idx);
+    const el = galleryRef.current;
     if (!el) return;
     el.scrollTo({
       left: idx * el.clientWidth,
@@ -192,35 +192,35 @@ export function ProductDetailPage() {
     });
   };
 
-  const handleMobileGalleryScroll = () => {
-    const el = mobileGalleryRef.current;
+  const handleGalleryScroll = () => {
+    const el = galleryRef.current;
     if (!el || el.clientWidth === 0) return;
-    const idx = Math.round(el.scrollLeft / el.clientWidth) as 0 | 1;
-    if (idx !== mobileSlide) setMobileSlide(idx);
+    const idx = el.scrollLeft >= el.clientWidth / 2 ? 1 : 0;
+    if (idx !== slide) setSlide(idx);
   };
 
   const details = (
     <dl className="space-y-4 text-sm">
       <div>
-        <dt className="text-[11px] font-medium tracking-[0.12em] uppercase text-[#5A5550]">
+        <dt className="text-sm font-semibold text-espresso">
           Medidas
         </dt>
         <dd className="tabular-nums text-[#121212] mt-0.5">{product.dimensions}</dd>
       </div>
       <div>
-        <dt className="text-[11px] font-medium tracking-[0.12em] uppercase text-[#5A5550]">
+        <dt className="text-sm font-semibold text-espresso">
           Materialidad
         </dt>
         <dd className="text-[#121212] mt-0.5">{product.material}</dd>
       </div>
       <div>
-        <dt className="text-[11px] font-medium tracking-[0.12em] uppercase text-[#5A5550]">
+        <dt className="text-sm font-semibold text-espresso">
           Correa &amp; uso
         </dt>
         <dd className="text-[#121212] mt-0.5">{product.strap}</dd>
       </div>
       <div>
-        <dt className="text-[11px] font-medium tracking-[0.12em] uppercase text-[#5A5550]">
+        <dt className="text-sm font-semibold text-espresso">
           Qué entra
         </dt>
         <dd className="text-[#121212] mt-0.5">{product.capacityNote}</dd>
@@ -230,30 +230,30 @@ export function ProductDetailPage() {
 
   return (
     <>
-      <article className={`w-full md:px-10 lg:px-12 md:pt-36 pb-24 ${isNala ? 'px-5 pt-24' : 'px-6 pt-28'}`}>
-        <div className={isNala ? "mb-2 md:mb-8" : "mb-6 md:mb-8"}>
+      <article className="mx-auto max-w-[94rem] w-full px-4 md:px-10 lg:px-12 pt-[calc(4.65rem+env(safe-area-inset-top,0px))] md:pt-24 pb-24">
+        <div className="mb-1 md:mb-4">
           <Link
             to={collectionUrl}
-            className="editorial-link min-h-[44px] inline-flex items-center gap-2 whitespace-nowrap text-xs font-medium tracking-[0.12em] uppercase text-[#5A5550] hover:text-[#D90429] transition-colors"
+            className="editorial-link min-h-[44px] inline-flex items-center gap-2 whitespace-nowrap text-sm font-medium text-ink-muted hover:text-[#D90429] transition-colors"
           >
             <ArrowLeft className="w-4 h-4 shrink-0" strokeWidth={1.6} />
             <span>Volver a Colección</span>
           </Link>
         </div>
 
-        <div className={`w-full grid grid-cols-1 lg:grid-cols-12 lg:gap-14 items-start ${isNala ? 'gap-4' : 'gap-8'}`}>
-          {/* Mobile horizontal snap gallery so pricing & CTA appear much higher */}
-          <div className="lg:hidden">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-14 items-start">
+          <div className="relative min-w-0 w-full max-w-xl mx-auto lg:max-w-none lg:col-span-7 lg:sticky lg:top-28">
             <div
-              ref={mobileGalleryRef}
-              onScroll={handleMobileGalleryScroll}
-              className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory bg-[#EAE4DC]"
+              ref={galleryRef}
+              onScroll={handleGalleryScroll}
+              className={`flex overflow-x-auto no-scrollbar snap-x snap-mandatory bg-surface product-gallery ${isNala ? 'nala-gallery' : 'aspect-[4/5]'}`}
             >
               <button
                 type="button"
                 onClick={() => setZoomImage(product.studioImage)}
                 aria-label={`Ampliar vista estudio de ${product.name}`}
-                className={`shrink-0 w-full snap-center cursor-pointer ${isNala ? 'aspect-[7/6] p-3' : 'aspect-[4/5] p-6'}`}
+                tabIndex={slide === 0 ? 0 : -1}
+                className="shrink-0 w-full h-full snap-center cursor-zoom-in"
               >
                 <img
                   src={product.studioImage}
@@ -261,15 +261,16 @@ export function ProductDetailPage() {
                   width={750}
                   height={1000}
                   fetchPriority="high"
-                  className="w-full h-full object-contain"
+                  className="size-full object-cover object-[50%_67%]"
                 />
               </button>
 
               <button
                 type="button"
                 onClick={() => setZoomImage(product.lifestyleImage)}
+                tabIndex={slide === 1 ? 0 : -1}
                 aria-label={`Ampliar vista en uso de ${product.name}`}
-                className={`shrink-0 w-full snap-center overflow-hidden cursor-pointer ${isNala ? 'aspect-[7/6]' : 'aspect-[4/5]'}`}
+                className="shrink-0 w-full h-full snap-center cursor-zoom-in"
               >
                 <img
                   src={product.lifestyleImage}
@@ -277,23 +278,23 @@ export function ProductDetailPage() {
                   width={750}
                   height={1000}
                   loading="lazy"
-                  className="w-full h-full object-cover"
+                  className="size-full object-cover object-[50%_76%]"
                 />
               </button>
             </div>
 
-            <div className="mt-3 flex items-center justify-between gap-3">
-              <div className="inline-flex items-center gap-1.5 bg-[#EAE4DC] rounded-full p-1">
+            <div className="absolute inset-x-3 top-3 pointer-events-none flex items-center justify-between gap-3">
+              <div className="inline-flex items-center gap-0.5 liquid-glass rounded-full p-1 pointer-events-auto">
                 {(['Estudio', 'En uso'] as const).map((label, idx) => (
                   <button
                     key={label}
                     type="button"
-                    aria-pressed={mobileSlide === idx}
-                    onClick={() => selectMobileSlide(idx as 0 | 1)}
+                    aria-pressed={slide === idx}
+                    onClick={() => selectSlide(idx as 0 | 1)}
                     className={`min-h-[44px] px-4 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer ${
-                      mobileSlide === idx
-                        ? 'bg-[#121212] text-[#F6F4EF] font-medium'
-                        : 'text-[#5A5550]'
+                      slide === idx
+                        ? 'glass-ink font-medium'
+                        : 'text-ink'
                     }`}
                   >
                     {label}
@@ -301,112 +302,38 @@ export function ProductDetailPage() {
                 ))}
               </div>
 
-              <span className="tabular-nums text-[11px] font-medium text-[#5A5550] tracking-[0.08em]">
-                {mobileSlide + 1} / 2 · Tocar para ampliar
+              <span aria-hidden="true" className="liquid-glass rounded-full size-11 grid place-items-center">
+                <ZoomIn size={19} strokeWidth={1.6} />
               </span>
             </div>
           </div>
 
-          {/* Desktop Full-height vertical gallery */}
-          <div className="hidden lg:flex lg:col-span-7 flex-col gap-6">
-            <button
-              type="button"
-              data-cursor="ZOOM"
-              onClick={() => setZoomImage(product.studioImage)}
-              aria-label={`Ampliar vista estudio de ${product.name}`}
-              className="block w-full bg-[#EAE4DC] aspect-[4/5] p-10 md:p-14 overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#121212]"
-            >
-              <img
-                src={product.studioImage}
-                alt={`${product.name} fondo estudio`}
-                width={750}
-                height={1000}
-                fetchPriority="high"
-                className="w-full h-full object-contain"
-              />
-            </button>
+          <div className="lg:col-span-5 self-start flex flex-col">
+            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-accent-burgundy">
+              {product.brand}
+            </p>
+            <h1 className="display-heading text-[2rem] sm:text-5xl text-espresso">{product.name}</h1>
 
-            <button
-              type="button"
-              data-cursor="ZOOM"
-              onClick={() => setZoomImage(product.lifestyleImage)}
-              aria-label={`Ampliar vista en uso de ${product.name}`}
-              className="block w-full bg-[#EAE4DC] aspect-[4/5] overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#121212]"
-            >
-              <img
-                src={product.lifestyleImage}
-                alt={`${product.name} vista en uso`}
-                width={750}
-                height={1000}
-                loading="lazy"
-                className="w-full h-full object-cover"
-              />
-            </button>
-          </div>
-
-          {/* Sticky info & purchase column */}
-          <div className="lg:col-span-5 lg:sticky lg:top-32 self-start flex flex-col">
-            {isNala ? (
-              <>
-                <p className="mb-1 text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
-                  {product.brand} · {product.category}
-                </p>
-                <h1 className="font-serif text-4xl leading-[1.1] text-ink sm:text-5xl">{product.name}</h1>
-                <div className="mt-3 space-y-1 tabular-nums">
-                  <p className="text-xl font-semibold text-ink">{formatArs(product.listPrice)}</p>
-                  <p className="text-sm leading-[1.5] text-ink-muted">3 cuotas sin interés de {formatArs(product.installmentAmount)}</p>
-                  <p className="text-sm leading-[1.5] text-ink-muted">
-                    <span className="font-semibold text-accent-burgundy">{formatArs(product.transferPrice)}</span> por transferencia
-                  </p>
-                </div>
-              </>
-            ) : (
-              <>
-                <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#5A5550] mb-3">
-                  {product.brand} · {product.category} · {product.capacityTag}
-                </p>
-
-                <h1 className="display-heading text-4xl sm:text-5xl font-semibold text-[#121212] mb-5">
-                  {product.name}
-                </h1>
-
-                <p className="text-[15px] md:text-base text-[#5A5550] leading-relaxed mb-8">
-                  {product.curatorialNote}
-                </p>
-
-                {/* Price breakdown */}
-                <LiquidGlass variant="panel" tone="light" className="rounded-2xl p-6 mb-8">
-                  <div className="flex items-center justify-between gap-3 mb-2">
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#D90429] text-[#F6F4EF] text-[10px] font-semibold tracking-[0.08em] uppercase whitespace-nowrap">
-                      15% OFF Transferencia
+            <LiquidGlass variant="panel" className="mt-4 p-1.5 rounded-2xl flex flex-col gap-0.5" role="group" aria-label="Forma de pago para la bolsa">
+              {(['transfer', 'list'] as const).map(mode => {
+                const transfer = mode === 'transfer';
+                return (
+                  <button type="button" key={mode} aria-pressed={priceMode === mode}
+                    onClick={() => setPriceMode(mode)} className="payment-row">
+                    <span>
+                      <strong>{transfer ? 'Transferencia' : 'Precio de lista'}</strong>
+                      <span>{transfer
+                        ? `Ahorrás ${formatArs(transferSavings)}`
+                        : `3 cuotas sin interés de ${formatArs(product.installmentAmount)}`}</span>
                     </span>
-                    <span className="tabular-nums text-2xl sm:text-3xl font-semibold text-[#B80322]">
-                      {formatArs(product.transferPrice)}
-                    </span>
-                  </div>
+                    <strong className="tabular-nums">{formatArs(transfer ? product.transferPrice : product.listPrice)}</strong>
+                  </button>
+                );
+              })}
+            </LiquidGlass>
 
-                  <div className="flex items-baseline justify-between gap-2 text-sm text-[#121212] mt-3">
-                    <span>Precio lista</span>
-                    <span className="tabular-nums font-medium">{formatArs(product.listPrice)}</span>
-                  </div>
-
-                  <p className="tabular-nums text-xs font-medium text-[#B80322] mt-2">
-                    Ahorrás {formatArs(transferSavings)} abonando por transferencia bancaria.
-                  </p>
-
-                  <p className="tabular-nums text-xs text-[#5A5550] mt-1">
-                    O hasta 3 cuotas sin interés de {formatArs(product.installmentAmount)}
-                    {priceMode === 'transfer' ? ' · Descuento aplicado en bolsa.' : ''}
-                  </p>
-                </LiquidGlass>
-              </>
-            )}
-
-            {/* Color / variant switcher */}
-            <div className={isNala ? "my-4" : "mb-8"}>
-              <p className="text-[11px] font-medium tracking-[0.14em] uppercase text-[#5A5550] mb-3">
-                {isNala ? "Color" : <>Color seleccionado: <span className="text-[#121212]">{product.colorName}</span></>}
-              </p>
+            <div className="flex items-center flex-wrap gap-3 my-3 lg:my-5">
+              <p className="text-xs text-ink-muted">Color</p>
               {variantGroup ? (
                 <div className="flex flex-wrap items-center gap-3">
                   {variantGroup.map((variant) => {
@@ -441,14 +368,13 @@ export function ProductDetailPage() {
               )}
             </div>
 
-            {!isNala && <div className="mb-9">{details}</div>}
 
             <div className="flex flex-col gap-3">
               <button
                 ref={inlineCtaRef}
                 type="button"
                 onClick={handleAdd}
-                className="w-full min-h-[48px] inline-flex items-center justify-center gap-2.5 whitespace-nowrap px-6 py-4 rounded-full bg-[#121212] text-[#F6F4EF] text-[13px] font-medium tracking-[0.04em] hover:bg-[#D90429] transition-colors active:scale-[0.98] cursor-pointer"
+                className="w-full min-h-[48px] inline-flex items-center justify-center gap-2.5 whitespace-nowrap px-6 py-4 rounded-full glass-ink text-sm font-medium tracking-[0.04em] hover:bg-[#D90429] transition-colors active:scale-[0.98] cursor-pointer"
               >
                 {justAdded ? (
                   <>
@@ -467,7 +393,7 @@ export function ProductDetailPage() {
                 <button
                   type="button"
                   onClick={() => setCartOpen(true)}
-                  className="w-full min-h-[44px] py-2 text-xs font-semibold tracking-[0.08em] uppercase text-[#D90429] hover:underline cursor-pointer"
+                  className="w-full min-h-[44px] py-2 text-sm font-semibold text-accent-burgundy hover:underline cursor-pointer"
                 >
                   Ir a revisar tu bolsa
                 </button>
@@ -479,23 +405,21 @@ export function ProductDetailPage() {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 whitespace-nowrap px-6 py-3.5 rounded-full bg-[#EAE4DC] text-[#121212] text-[13px] font-normal hover:bg-[#E6D3CE] transition-colors active:scale-[0.98]"
+                className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 whitespace-nowrap px-6 py-3.5 rounded-full liquid-glass text-[#121212] text-[13px] font-normal hover:bg-[#E6D3CE] transition-colors active:scale-[0.98]"
               >
                 <MessageCircle className="w-4 h-4 shrink-0" strokeWidth={1.6} />
                 <span>Consultar a Chiara por WhatsApp</span>
               </a>
             </div>
 
-            {isNala && (
-              <section aria-labelledby="nala-details" className="mt-7 border-t border-[#DDD5CA] pt-5">
-                <h2 id="nala-details" className="font-serif text-2xl leading-[1.1] text-ink">Detalles de la Nala</h2>
-                <p className="my-3 text-base leading-[1.5] text-ink-muted">{product.curatorialNote}</p>
-                {details}
-                <Link to="/retiros" className="editorial-link mt-3 inline-flex min-h-11 items-center text-sm font-medium text-ink">
-                  Ver envíos y retiros
-                </Link>
-              </section>
-            )}
+            <section aria-labelledby="piece-details" className="mt-8 pt-2">
+              <h2 id="piece-details" className="font-serif text-2xl text-espresso">{isNala ? 'Detalles de la Nala' : 'Detalles del modelo'}</h2>
+              <p className="my-3 text-base leading-[1.5] text-ink-muted">{product.curatorialNote}</p>
+              {details}
+              <Link to="/retiros" className="editorial-link mt-3 inline-flex min-h-11 items-center text-sm font-medium text-ink">
+                Ver envíos y retiros
+              </Link>
+            </section>
           </div>
         </div>
 
@@ -507,7 +431,7 @@ export function ProductDetailPage() {
             </h2>
             <Link
               to="/coleccion"
-              className="editorial-link min-h-[44px] inline-flex items-center whitespace-nowrap text-xs font-medium uppercase tracking-[0.12em] text-[#121212] hover:text-[#D90429]"
+              className="editorial-link min-h-[44px] inline-flex items-center whitespace-nowrap text-sm font-medium text-ink hover:text-[#D90429]"
             >
               Ver todo
             </Link>
@@ -521,14 +445,14 @@ export function ProductDetailPage() {
                   <Link
                     to={`/coleccion/${item.slug}`}
                     data-cursor="VER PIEZA"
-                    className="block w-full aspect-[4/5] bg-[#EAE4DC] p-5 overflow-hidden relative"
+                    className="block w-full aspect-[4/5] bg-surface overflow-hidden relative"
                   >
                     <img
                       src={item.studioImage}
                       alt={item.name}
                       width={750}
                       height={1000}
-                      className="w-full h-full object-contain transition-transform duration-500 [@media(hover:hover)]:group-hover:scale-[1.03]"
+                      className="w-full h-full object-cover transition-transform duration-500 [@media(hover:hover)]:group-hover:scale-[1.03]"
                       loading="lazy"
                     />
                     <img
@@ -542,7 +466,7 @@ export function ProductDetailPage() {
                   </Link>
                   <div className="pt-3 flex items-baseline justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-[10px] font-medium tracking-[0.12em] uppercase text-[#5A5550]">
+                      <p className="text-xs font-medium text-ink-muted">
                         {item.brand}
                       </p>
                       <Link
@@ -571,12 +495,12 @@ export function ProductDetailPage() {
             animate={prefersReduced ? { opacity: 1 } : { y: 0, opacity: 1 }}
             exit={prefersReduced ? { opacity: 0 } : { y: '100%', opacity: 0 }}
             transition={prefersReduced ? { duration: 0.15 } : FLUID_SPRING_SNAPPY}
-            className="fixed bottom-0 inset-x-0 z-40 lg:hidden"
+            className="fixed bottom-[calc(.6rem+env(safe-area-inset-bottom,0px))] inset-x-2 z-40 lg:hidden"
           >
             <LiquidGlass
               variant="panel"
               tone="light"
-              className="w-full px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] flex items-center justify-between gap-3"
+              className="w-full rounded-3xl p-3 flex items-center justify-between gap-3"
             >
               <div className="min-w-0">
                 <p className="font-serif text-base leading-tight text-[#121212] truncate">
@@ -585,7 +509,7 @@ export function ProductDetailPage() {
                 <p className="tabular-nums text-xs font-semibold text-[#B80322]">
                   {formatArs(activePrice)}
                   <span className="font-normal text-[#5A5550] ml-1.5">
-                    {priceMode === 'transfer' ? '· 15% OFF' : '· 3 cuotas'}
+                    {priceMode === 'transfer' ? 'Transferencia' : 'Lista'}
                   </span>
                 </p>
               </div>
@@ -606,7 +530,7 @@ export function ProductDetailPage() {
                 <button
                   type="button"
                   onClick={handleAdd}
-                  className="min-h-[44px] px-5 rounded-full bg-[#121212] text-[#F6F4EF] text-xs font-medium tracking-[0.04em] whitespace-nowrap hover:bg-[#D90429] active:scale-[0.97] transition-colors cursor-pointer"
+                  className="min-h-[44px] px-5 rounded-full glass-ink text-[#F6F4EF] text-xs font-medium tracking-[0.04em] whitespace-nowrap hover:bg-[#D90429] active:scale-[0.97] transition-colors cursor-pointer"
                 >
                   {justAdded ? 'Agregada' : 'Agregar'}
                 </button>
@@ -630,7 +554,7 @@ export function ProductDetailPage() {
               type="button"
               onClick={() => setZoomImage(null)}
               aria-label="Cerrar vista ampliada"
-              className="absolute top-6 right-6 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-[#F6F4EF] text-[#121212] hover:bg-[#D90429] hover:text-[#F6F4EF] transition-colors cursor-pointer"
+              className="absolute top-6 right-6 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full liquid-glass text-ink transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" strokeWidth={1.6} />
             </button>
@@ -641,7 +565,7 @@ export function ProductDetailPage() {
               transition={{ type: 'spring', bounce: 0, duration: 0.3 }}
               src={zoomImage}
               alt={product.name}
-              className="max-h-[88vh] max-w-full object-contain bg-[#EAE4DC]"
+              className="max-h-[88svh] max-w-full object-contain bg-[#EAE4DC]"
               onClick={(e) => e.stopPropagation()}
             />
           </motion.div>

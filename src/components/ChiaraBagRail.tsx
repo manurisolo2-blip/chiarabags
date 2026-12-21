@@ -65,9 +65,9 @@ export function ChiaraBagRail() {
       showSHook
       autoplay={false}
       headingAs="h1"
-      eyebrow="CATÁLOGO CURADO · 7 PIEZAS · 15% OFF TRANSFERENCIA · 3 CUOTAS SIN INTERÉS"
-      heading="Tu próxima cartera de todos los días"
-      caption="Pasá el cursor sobre una cartera para verla de frente, deslizá el barral o hacé clic para verla en detalle."
+      eyebrow={priceMode === 'transfer' ? 'Precios con 15% de descuento por transferencia' : 'Precios de lista en 3 cuotas sin interés'}
+      heading="La colección"
+      caption="Deslizá el barral y elegí una cartera para verla de cerca."
       labels={{
         front: 'Frente',
         back: 'Dorso',
@@ -84,16 +84,16 @@ export function ChiaraBagRail() {
         <div className="flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
-            onClick={() => scrollToSection('coleccion')}
+            onClick={() => scrollToSection('catalogo')}
             data-cursor="EXPLORAR"
-            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-full bg-[#121212] px-6 py-2.5 text-sm font-medium text-[#F6F4EF] transition-colors hover:bg-[#D90429]"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-full glass-ink px-6 py-2.5 text-sm font-medium text-[#F6F4EF] transition-colors hover:bg-[#D90429]"
           >
-            <span>Ver grilla y filtros</span>
+            <span>Ver catálogo y filtros</span>
             <ArrowDown className="h-4 w-4 shrink-0" aria-hidden="true" />
           </button>
           <Link
             to="/retiros#pedido-especial"
-            className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium text-[#121212] underline decoration-[#121212]/30 underline-offset-4 transition-colors hover:text-[#D90429] hover:decoration-[#D90429]"
+            className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full liquid-glass px-5 py-2.5 text-sm font-medium text-[#121212] transition-colors hover:text-[#D90429] hover:decoration-[#D90429]"
           >
             Pedido especial y retiros
           </Link>

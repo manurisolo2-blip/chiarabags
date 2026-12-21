@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Menu, Search, ShoppingBag, X } from 'lucide-react';
@@ -19,21 +19,45 @@ const MOBILE_LINKS = [
 export function GlassNavbar() {
   const prefersReduced = useReducedMotion();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const closeOutside = (event: Event) => {
+      if (event.target instanceof Node && !header.current?.contains(event.target)) setMobileOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setMobileOpen(false);
+      menuTrigger.current?.focus();
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('focusin', closeOutside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [mobileOpen]);
+
   const { cartCount, setSearchOpen, setCartOpen } = useStore();
 
   return (
-    <header className="fixed top-[calc(0.75rem+env(safe-area-inset-top,0px))] md:top-5 inset-x-0 z-50 flex flex-col items-center px-4 md:px-10 lg:px-12 pointer-events-none">
+    <header ref={header} className="fixed top-[calc(0.75rem+env(safe-area-inset-top,0px))] md:top-5 inset-x-0 z-50 flex flex-col items-center px-4 md:px-10 lg:px-12 pointer-events-none">
       <LiquidGlass
         as="nav"
         variant="pill"
         tone="light"
         aria-label="Navegación principal"
-        className="pointer-events-auto shadow-[0_5px_20px_rgba(38,26,23,0.07)] w-full max-w-[1600px] rounded-full px-3.5 md:px-8 py-1.5 md:py-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2"
+        className="pointer-events-auto store-nav w-full max-w-[1376px] rounded-full px-3.5 md:px-8 py-1.5 md:py-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2"
       >
         {/* Left zone: Colección & Sobre CH on desktop, menu toggle on mobile */}
         <div className="justify-self-start flex items-center">
           <button
             type="button"
+            ref={menuTrigger}
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
             aria-expanded={mobileOpen}
@@ -53,7 +77,7 @@ export function GlassNavbar() {
                 onMouseEnter={() => preloadRoute('/coleccion')}
                 onFocus={() => preloadRoute('/coleccion')}
                 className={({ isActive }) =>
-                  `editorial-link inline-flex items-center min-h-[44px] text-[13px] font-medium tracking-[0.02em] transition-colors whitespace-nowrap ${
+                  `editorial-link inline-flex items-center min-h-[44px] text-sm font-medium tracking-[0.02em] transition-colors whitespace-nowrap ${
                     isActive ? 'text-[#96223A]' : 'text-[#121212] hover:text-[#96223A]'
                   }`
                 }
@@ -67,7 +91,7 @@ export function GlassNavbar() {
                 onMouseEnter={() => preloadRoute('/sobre-ch')}
                 onFocus={() => preloadRoute('/sobre-ch')}
                 className={({ isActive }) =>
-                  `editorial-link inline-flex items-center min-h-[44px] text-[13px] font-medium tracking-[0.02em] transition-colors whitespace-nowrap ${
+                  `editorial-link inline-flex items-center min-h-[44px] text-sm font-medium tracking-[0.02em] transition-colors whitespace-nowrap ${
                     isActive ? 'text-[#96223A]' : 'text-[#121212] hover:text-[#96223A]'
                   }`
                 }
@@ -82,7 +106,7 @@ export function GlassNavbar() {
         <Link
           to="/"
           onClick={() => setMobileOpen(false)}
-          aria-label="CH. Chiara Bags — Ir al inicio"
+          aria-label="CH. Chiara Bags, ir al inicio"
           className="justify-self-center min-h-[44px] flex items-center justify-center px-2 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#121212] rounded-sm transition-[opacity,transform] duration-100 ease-out hover:opacity-85 active:scale-[0.97]"
         >
           <span className="hidden md:block">
@@ -100,7 +124,7 @@ export function GlassNavbar() {
             onMouseEnter={() => preloadRoute('/retiros')}
             onFocus={() => preloadRoute('/retiros')}
             className={({ isActive }) =>
-              `editorial-link hidden md:inline-flex items-center min-h-[44px] text-[13px] font-medium tracking-[0.02em] transition-colors whitespace-nowrap px-1 ${
+              `editorial-link hidden md:inline-flex items-center min-h-[44px] text-sm font-medium tracking-[0.02em] transition-colors whitespace-nowrap px-1 ${
                 isActive ? 'text-[#96223A]' : 'text-[#121212] hover:text-[#96223A]'
               }`
             }
@@ -117,7 +141,7 @@ export function GlassNavbar() {
             aria-label="Buscar carteras"
             className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#121212] hover:text-[#96223A] hover:bg-[#121212]/5 transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.94] cursor-pointer"
           >
-            <Search className="w-[18px] h-[18px]" strokeWidth={1.7} />
+            <Search className="size-5" strokeWidth={1.7} />
           </button>
 
           <button
@@ -130,15 +154,15 @@ export function GlassNavbar() {
             aria-label={`Abrir bolsa (${cartCount} ${cartCount === 1 ? 'pieza' : 'piezas'})`}
             className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#121212] hover:text-[#96223A] hover:bg-[#121212]/5 transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.94] cursor-pointer"
           >
-            <ShoppingBag className="w-[18px] h-[18px]" strokeWidth={1.7} />
+            <ShoppingBag className="size-5" strokeWidth={1.7} />
             <AnimatePresence>
               {cartCount > 0 && (
                 <motion.span
-                  initial={{ scale: 0.6, opacity: 0 }}
+                  initial={{ scale: 0.92, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.6, opacity: 0 }}
+                  exit={{ scale: 0.92, opacity: 0 }}
                   transition={{ type: 'spring', bounce: 0, duration: 0.25 }}
-                  className="tabular-nums absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D90429] text-[#F6F4EF] text-[10px] font-semibold flex items-center justify-center"
+                  className="tabular-nums absolute top-1.5 right-1.5 min-w-5 h-5 px-1 rounded-full bg-[#D90429] text-[#F6F4EF] text-[10px] font-semibold flex items-center justify-center"
                 >
                   {cartCount}
                 </motion.span>
@@ -167,11 +191,11 @@ export function GlassNavbar() {
                 : { opacity: 0, y: -6, scale: 0.96 }
             }
             transition={prefersReduced ? { duration: 0.18 } : FLUID_SPRING_SNAPPY}
-            style={{ transformOrigin: 'top center' }}
-            className="pointer-events-auto md:hidden mt-2 w-full max-w-[1600px]"
+            style={{ transformOrigin: 'top left' }}
+            className="pointer-events-auto md:hidden mt-2 w-full max-w-[1376px]"
           >
-            <LiquidGlass variant="panel" tone="light" className="w-full rounded-3xl px-5 py-3 shadow-lg">
-              <ul className="flex flex-col">
+            <LiquidGlass variant="panel" tone="light" className="w-full rounded-3xl px-5 py-3 max-h-[calc(100dvh-6rem)] overflow-y-auto">
+              <ul className="flex flex-col divide-y divide-black/10">
                 {MOBILE_LINKS.map((item) => (
                   <li key={item.to}>
                     <Link

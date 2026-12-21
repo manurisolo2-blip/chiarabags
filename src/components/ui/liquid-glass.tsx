@@ -31,14 +31,6 @@ export const LiquidGlass = React.forwardRef<HTMLElement, LiquidGlassProps>(
         className={cn('relative isolate liquid-glass-surface', className)}
         {...rest}
       >
-        <span
-          aria-hidden="true"
-          className="lg-optics pointer-events-none absolute inset-0 -z-10 rounded-[inherit] overflow-hidden"
-        >
-          <span className="lg-refract" />
-          <span className="lg-sheen" />
-          <span className="lg-rim" />
-        </span>
         {children}
       </Component>
     );
