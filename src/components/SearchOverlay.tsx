@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Search, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
@@ -25,6 +25,7 @@ export function SearchOverlay() {
   const { searchOpen, setSearchOpen, priceMode } = useStore();
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(-1);
@@ -35,14 +36,17 @@ export function SearchOverlay() {
   function update(value: string) {
     setQuery(value);
     setActive(-1);
-    results.current?.scrollTo(0, 0);
+    body.current?.scrollTo(0, 0);
     input.current?.focus({ preventScroll: true });
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = dialog.current;
     if (!searchOpen || !element) return;
+    setQuery('');
+    setActive(-1);
     element.showModal();
+    body.current?.scrollTo(0, 0);
     input.current?.focus({ preventScroll: true });
     const viewport = window.visualViewport;
     const resize = () => element.style.setProperty('--visible-height', (viewport?.height ?? window.innerHeight) + 'px');
@@ -56,8 +60,6 @@ export function SearchOverlay() {
 
   function close() {
     setSearchOpen(false);
-    setQuery('');
-    setActive(-1);
   }
 
   return (
@@ -99,7 +101,7 @@ export function SearchOverlay() {
         <span className="sr-only" role="status">
           {active >= 0 && matches[active]?.product.name}
         </span>
-        <div className="search-body">
+        <div ref={body} className="search-body">
           {!terms.length ? (
             <>
               <h2>Explorá por categoría</h2>
@@ -123,7 +125,7 @@ export function SearchOverlay() {
                 <div className="search-items" ref={results}>
                   {matches.map(({ product }, index) => (
                     <Link key={product.slug} to={'/coleccion/' + product.slug} onClick={close}
-                      data-current={active === index} onPointerMove={() => setActive(-1)}>
+                      data-current={active === index} onPointerEnter={() => setActive(-1)}>
                       <img src={product.studioImage} alt="" width={62} height={72} />
                       <div>
                         <strong>{product.name}</strong>

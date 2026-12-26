@@ -47,7 +47,7 @@
   body:has(.glass-optics) .store-nav {
     --optics: blur(13px) saturate(145%) url(#ch-nav);
   }
-  body:has(.glass-optics) :is(.cover-product, .category-gallery .liquid-glass) {
+  body:has(.glass-optics) .cover-product {
     --optics: blur(10px) saturate(140%) url(#ch-pill);
   }
   body:has(.glass-optics) .cover-arrows button {

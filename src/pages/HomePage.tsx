@@ -8,6 +8,7 @@ const homeCategories = [
   { label: 'Carteras y bolsos', category: 'Carteras & Totes', slug: 'bolso-adele-negro' },
   { label: 'Bandoleras', category: 'Bandoleras', slug: 'bandolera-tuner' },
   { label: 'Sobres', category: 'Sobres', slug: 'sobre-felipa-nude' },
+  { label: 'Portacelulares', category: 'Portacelulares', slug: 'portacelular-mare-xl-natural' },
 ] satisfies { label: string; category: Category; slug: string }[];
 
 export function HomePage() {
@@ -15,14 +16,14 @@ export function HomePage() {
     <div className="bg-canvas">
       <CollectionCover />
       <nav aria-labelledby="home-categories" className="category-gallery">
-        <h2 id="home-categories" className="display-heading">Comprá por categoría</h2>
+        <h2 id="home-categories" className="display-heading">Elegí por categoría</h2>
         <ul>
           {homeCategories.map(({ label, category, slug }) => (
             <li key={category}>
               <Link to={`/coleccion?categoria=${encodeURIComponent(category)}#catalogo`}>
                 <img src={PRODUCTS.find(item => item.slug === slug)?.lifestyleImage}
                   alt="" width={750} height={1000} loading="lazy" />
-                <span className="liquid-glass">
+                <span>
                   {label} <ArrowUpRight aria-hidden size={17} strokeWidth={1.7} />
                 </span>
               </Link>

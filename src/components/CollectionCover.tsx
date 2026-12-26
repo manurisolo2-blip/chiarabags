@@ -4,13 +4,26 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { PRODUCTS } from '../data/products';
 import { preloadRoute } from '../lib/routePreload';
+import { rubberband } from '../utils/fluidPhysics';
 
 const selection = ['bandolera-nala', 'bolso-adele-negro', 'sobre-felipa-nude']
   .flatMap(slug => PRODUCTS.filter(product => product.slug === slug));
 
 export function CollectionCover() {
   const [current, setCurrent] = useState(0);
-  const start = useRef<{ x: number; y: number } | null>(null);
+  const start = useRef<{
+    id: number; x: number; y: number; width: number; time: number;
+  } | null>(null);
+  const offset = useMotionValue(0);
+  const shift = useSpring(offset, { stiffness: 510, damping: 38, mass: .72 });
+  // Keep both photo layers covering the frame as the finger moves.
+  const crop = useTransform(shift, x => 1 + Math.abs(x) * .021);
+  const translate = useTransform(shift, x => x + '%');
+  const resetGesture = () => {
+    start.current = null;
+    offset.set(0);
+  };
+
   const travel = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: travel, offset: ['start start', 'end start'] });
@@ -54,42 +67,61 @@ export function CollectionCover() {
           onPointerDown={event => {
             if (event.pointerType !== 'touch' || !event.isPrimary ||
               (event.target instanceof Element && event.target.closest('a, button'))) return;
-            start.current = { x: event.clientX, y: event.clientY };
+            event.currentTarget.setPointerCapture(event.pointerId);
+            start.current = {
+              id: event.pointerId, x: event.clientX, y: event.clientY,
+              width: event.currentTarget.clientWidth, time: event.timeStamp,
+            };
           }}
-          onPointerCancel={() => { start.current = null; }}
+          onPointerMove={event => {
+            const origin = start.current;
+            if (reduced || !origin || origin.id !== event.pointerId) return;
+            const dx = event.clientX - origin.x;
+            if (Math.abs(dx) <= Math.abs(event.clientY - origin.y)) return;
+            offset.set(rubberband(dx / origin.width * 100, 3.5, .23));
+          }}
+          onLostPointerCapture={resetGesture}
+          onPointerCancel={resetGesture}
           onPointerUp={event => {
-            if (!event.isPrimary || !start.current) return;
-            const dx = event.clientX - start.current.x;
-            const dy = event.clientY - start.current.y;
-            start.current = null;
-            if (Math.abs(dx) > Math.max(48, Math.abs(dy))) step(dx < 0 ? 1 : -1);
+            const origin = start.current;
+            if (!origin || origin.id !== event.pointerId) return;
+            const dx = event.clientX - origin.x;
+            const dy = event.clientY - origin.y;
+            const speed = Math.abs(dx) / Math.max(1, event.timeStamp - origin.time);
+            resetGesture();
+            const threshold = speed > .5 ? 24 : Math.min(64, origin.width * .13);
+            if (Math.abs(dx) > Math.max(threshold, Math.abs(dy) * 1.2)) step(dx < 0 ? 1 : -1);
           }}
         >
-          <motion.div className="cover-looks" style={{ scale: reduced ? 1 : scale }}>
-            {selection.map((item, i) => (
-              <img
-                key={item.slug} src={item.lifestyleImage}
-                alt={i === 0 ? 'Bandolera Nala cruzada sobre una chaqueta clara' : item.name}
-                aria-hidden={i !== current} width={750} height={1000}
-                fetchPriority={i === 0 ? 'high' : 'low'}
-                className={i === current ? 'is-current' : ''}
-              />
-            ))}
-          </motion.div>
-          {!reduced && (
-            <motion.div className="cover-detail" aria-hidden style={{ opacity: reveal }}>
-              <motion.div className="cover-looks" style={{ scale: detailScale }}>
-                {selection.map((item, i) => (
-                  <img key={item.slug} src={item.studioImage} alt="" width={750} height={1000}
-                    fetchPriority="low" className={i === current ? 'is-current' : ''} />
-                ))}
-              </motion.div>
+          <motion.div className="cover-frames" style={reduced ? undefined : { x: translate, scale: crop }}>
+            <motion.div className="cover-looks" style={{ scale: reduced ? 1 : scale }}>
+              {selection.map((item, i) => (
+                <img
+                  key={item.slug} src={item.lifestyleImage}
+                  alt={i === 0 ? 'Bandolera Nala cruzada sobre una chaqueta clara' : item.name}
+                  aria-hidden={i !== current} width={750} height={1000}
+                  fetchPriority={i === 0 ? 'high' : 'low'}
+                  className={i === current ? 'is-current' : ''}
+                />
+              ))}
             </motion.div>
-          )}
+            {!reduced && (
+              <motion.div className="cover-detail" aria-hidden style={{ opacity: reveal }}>
+                <motion.div className="cover-looks" style={{ scale: detailScale }}>
+                  {selection.map((item, i) => (
+                    <img key={item.slug} src={item.studioImage} alt="" width={750} height={1000}
+                      fetchPriority="low" className={i === current ? 'is-current' : ''} />
+                  ))}
+                </motion.div>
+              </motion.div>
+            )}
+          </motion.div>
           <div className="cover-tools">
             <div aria-live="polite" aria-atomic="true">
-              <Link to={`/coleccion/${product.slug}`} className="liquid-glass cover-product">
-                <span>{product.name}</span>
+              <Link to={`/coleccion/${product.slug}`} className="liquid-glass cover-product"
+                onFocus={() => preloadRoute('/coleccion/' + product.slug)}
+                onPointerEnter={() => preloadRoute('/coleccion/' + product.slug)}>
+                <span key={product.slug}>{product.name}</span>
                 <ArrowUpRight aria-hidden size={17} strokeWidth={1.7} />
               </Link>
             </div>

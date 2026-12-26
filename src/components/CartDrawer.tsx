@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -7,6 +7,7 @@ import {
   useTransform,
   type PanInfo,
 } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { ArrowUpRight, Minus, Plus, Trash2, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import {
@@ -42,31 +43,30 @@ export function CartDrawer() {
     updateQuantity,
     removeItem,
   } = useStore();
-  const [exitVelocity, setExitVelocity] = useState(0);
+  const exitVelocity = useRef(0);
   const drawerRef = useRef<HTMLElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const prevFocusRef = useRef<HTMLElement | null>(null);
 
   const dragX = useMotionValue(0);
-  const scrimOpacity = useTransform(dragX, [0, 340], [1, 0]);
+  const panelWidth = Math.min(document.documentElement.clientWidth, 448);
+  const scrimOpacity = useTransform(dragX, [0, panelWidth], [1, 0]);
 
   useEffect(() => {
     if (cartOpen) {
       prevFocusRef.current = document.activeElement as HTMLElement | null;
-      dragX.set(0);
-      setExitVelocity(0);
-      const timer = window.setTimeout(() => closeBtnRef.current?.focus(), 60);
+      exitVelocity.current = 0;
+      const timer = window.setTimeout(() => closeBtnRef.current?.focus({ preventScroll: true }), 60);
       return () => window.clearTimeout(timer);
     } else if (prevFocusRef.current) {
-      // The post-add shortcut disappears after a few seconds.
       const opener = prevFocusRef.current;
       const target = opener.isConnected && opener.getClientRects().length
         ? opener
         : document.getElementById('navbar-cart-button');
-      target?.focus();
+      target?.focus({ preventScroll: true });
       prevFocusRef.current = null;
     }
-  }, [cartOpen, dragX]);
+  }, [cartOpen]);
 
   useEffect(() => {
     if (!cartOpen) return;
@@ -102,9 +102,10 @@ export function CartDrawer() {
 
   const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     const projectedX = info.offset.x + project(info.velocity.x, 0.992);
-    if (projectedX > 140 || info.offset.x > 120) {
+    const width = drawerRef.current?.offsetWidth ?? panelWidth;
+    if (info.offset.x > 12 && projectedX > width * .32) {
       triggerHaptic(10);
-      setExitVelocity(info.velocity.x);
+      exitVelocity.current = Math.max(0, info.velocity.x);
       setCartOpen(false);
     }
   };
@@ -161,7 +162,7 @@ export function CartDrawer() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.24 }}
+            transition={{ duration: prefersReduced ? 0 : 0.22 }}
             onClick={() => setCartOpen(false)}
             className="fixed inset-0"
           >
@@ -176,40 +177,30 @@ export function CartDrawer() {
             style={{ x: prefersReduced ? undefined : dragX }}
             drag={prefersReduced ? false : 'x'}
             dragDirectionLock
-            dragConstraints={{ left: 0 }}
-            dragElastic={{ left: 0.08, right: 0.6 }}
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={{ left: .06, right: .96 }}
+            dragMomentum={false}
+            dragTransition={{ bounceStiffness: 520, bounceDamping: 46 }}
             onDragEnd={handleDragEnd}
-            initial={prefersReduced ? { opacity: 0 } : { x: '100%' }}
+            initial={prefersReduced ? { opacity: 0 } : { x: panelWidth }}
             animate={prefersReduced ? { opacity: 1 } : { x: 0 }}
-            exit={
-              prefersReduced
-                ? { opacity: 0 }
-                : {
-                    x: '100%',
-                    transition: withReleaseVelocity(exitVelocity, FLUID_SPRING_DEFAULT),
-                  }
-            }
-            transition={prefersReduced ? { duration: 0.2 } : FLUID_SPRING_DEFAULT}
+            exit={prefersReduced ? { opacity: 0 } : 'closed'}
+            variants={{
+              closed: () => ({
+                x: drawerRef.current?.offsetWidth ?? panelWidth,
+                transition: withReleaseVelocity(exitVelocity.current, FLUID_SPRING_DEFAULT),
+              }),
+            }}
+            transition={prefersReduced ? { duration: 0 } : FLUID_SPRING_DEFAULT}
             className="relative z-10 w-full max-w-md h-[100dvh] flex flex-col shadow-2xl touch-pan-y"
           >
             <LiquidGlass
               variant="panel"
               tone="light"
-              className="w-full h-full flex flex-col md:rounded-l-3xl overflow-hidden"
+              className="bag-panel w-full h-full flex flex-col md:rounded-l-3xl overflow-hidden"
             >
-              <div className="md:hidden flex justify-center pt-2.5 pb-0.5" aria-hidden="true">
-              <span className="w-9 h-1 rounded-full bg-[#121212]/15" />
-            </div>
-
-            <div className="flex items-center justify-between px-6 py-4 md:py-5">
-              <div>
-                <p className="text-[11px] font-medium tracking-[0.16em] uppercase text-[#5A5550]">
-                  CH. Chiara Bags
-                </p>
-                <h2 className="display-heading text-2xl font-semibold text-[#121212] mt-1">
-                  Tu bolsa
-                </h2>
-              </div>
+            <div className="flex items-center justify-between px-5 md:px-6 pt-[calc(1.25rem+env(safe-area-inset-top,0px))] pb-5">
+              <h2 className="display-heading text-3xl text-espresso">Tu bolsa</h2>
 
               <button
                 ref={closeBtnRef}
@@ -222,14 +213,14 @@ export function CartDrawer() {
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto overscroll-contain touch-pan-y px-6 py-2">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y px-5 md:px-6 py-2">
               {cart.length === 0 ? (
-                <div className="py-16">
-                  <p className="text-base text-[#121212] mb-2">Tu bolsa está vacía.</p>
-                  <p className="text-sm text-[#5A5550] leading-relaxed">
-                    Elegí alguna cartera de la colección para comparar precios en 3 cuotas o con el
-                    15% OFF por transferencia.
-                  </p>
+                <div className="py-16 text-center">
+                  <p className="font-serif text-2xl text-espresso mb-6">Tu bolsa está vacía</p>
+                  <Link to="/coleccion#catalogo" onClick={() => setCartOpen(false)}
+                    className="glass-ink inline-flex items-center gap-3 min-h-12 rounded-full px-6 text-sm">
+                    Ver colección <ArrowUpRight aria-hidden size={16} />
+                  </Link>
                 </div>
               ) : (
                 <div className="space-y-6 pb-4">
@@ -240,27 +231,24 @@ export function CartDrawer() {
                     return (
                       <div key={product.id} className="flex gap-4 items-start">
                         <img
-                          src={product.studioImage}
+                          draggable={false} src={product.studioImage}
                           alt={product.name}
-                          className="w-20 h-24 object-cover rounded-lg bg-[#EAE4DC] shrink-0"
+                          width={90} height={115} className="w-[23%] aspect-[4/5] object-cover rounded-lg bg-[#EAE4DC] shrink-0"
                         />
 
                         <div className="flex-1 min-w-0">
-                          <p className="text-[10px] font-medium tracking-[0.14em] uppercase text-[#5A5550]">
+                          <p className="text-xs font-medium text-[#5A5550]">
                             {product.brand}
                           </p>
-                          <h3 className="font-serif text-lg leading-tight text-[#121212] truncate mt-0.5">
+                          <h3 className="font-serif text-xl leading-tight text-[#121212] mt-0.5">
                             {product.name}
                           </h3>
                           <p
-                            className={`tabular-nums text-xs font-medium mt-1 ${
+                            className={`tabular-nums text-sm font-medium mt-1 ${
                               priceMode === 'transfer' ? 'text-accent-burgundy' : 'text-[#121212]'
                             }`}
                           >
                             {formatArs(lineTotal)}
-                            <span className="text-[#5A5550] font-normal ml-1.5">
-                              {priceMode === 'transfer' ? '(15% OFF)' : '(Lista / 3 cuotas)'}
-                            </span>
                           </p>
 
                           <div className="flex items-center justify-between mt-3">
@@ -277,8 +265,8 @@ export function CartDrawer() {
                               >
                                 <Minus className="w-3.5 h-3.5" strokeWidth={1.8} />
                               </button>
-                              <span className="tabular-nums px-2 text-xs font-medium text-[#121212]">
-                                {quantity}
+                              <span className="tabular-nums px-2 text-sm font-medium text-ink" aria-live="polite">
+                                <span key={quantity} className="bag-value">{quantity}</span>
                               </span>
                               <button
                                 type="button"
@@ -308,7 +296,7 @@ export function CartDrawer() {
                   })}
 
                   <div className="pt-2">
-                    <p className="text-[11px] font-medium tracking-[0.14em] uppercase text-[#5A5550] mb-2.5">
+                    <p className="text-sm font-semibold text-espresso mb-3">
                       Método de pago
                     </p>
                     <div className="grid grid-cols-2 gap-2">
@@ -322,7 +310,7 @@ export function CartDrawer() {
                             : 'liquid-glass text-ink'
                         }`}
                       >
-                        Transferencia 15% off
+                        Transferencia
                       </button>
 
                       <button
@@ -341,10 +329,10 @@ export function CartDrawer() {
                   </div>
 
                   <div>
-                    <p className="text-[11px] font-medium tracking-[0.14em] uppercase text-[#5A5550] mb-2.5">
+                    <p className="text-sm font-semibold text-espresso mb-3">
                       Entrega o punto de retiro
                     </p>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="grid grid-cols-2 gap-2">
                       {DELIVERY_OPTIONS.map((option) => {
                         const selected = delivery === option;
                         return (
@@ -353,7 +341,7 @@ export function CartDrawer() {
                             type="button"
                             aria-pressed={selected}
                             onClick={() => setDelivery(option)}
-                            className={`min-h-[44px] px-4 py-1.5 rounded-full text-xs transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.97] cursor-pointer ${
+                            className={`min-h-[44px] px-2 py-1.5 rounded-full text-xs transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.97] cursor-pointer ${
                               selected
                                 ? 'bg-[#121212] text-[#F6F4EF] font-medium'
                                 : 'liquid-glass text-ink'
@@ -370,16 +358,16 @@ export function CartDrawer() {
             </div>
 
             {cart.length > 0 && (
-              <div className="px-6 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] bg-white/35 space-y-4">
+              <div className="px-5 md:px-6 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] bg-white/35 space-y-4">
                 <div className="space-y-1.5">
                   <div className="flex items-baseline justify-between gap-2">
                     <span
-                      className={`text-xs font-medium uppercase tracking-[0.08em] ${
+                      className={`text-sm font-medium ${
                         priceMode === 'transfer' ? 'text-accent-burgundy' : 'text-[#121212]'
                       }`}
                     >
                       {priceMode === 'transfer'
-                        ? 'Total transferencia (15% OFF)'
+                        ? 'Total por transferencia'
                         : 'Total en 3 cuotas sin interés'}
                     </span>
                     <span
@@ -387,7 +375,7 @@ export function CartDrawer() {
                         priceMode === 'transfer' ? 'text-accent-burgundy' : 'text-[#121212]'
                       }`}
                     >
-                      {formatArs(activeTotal)}
+                      <span key={activeTotal} className="bag-value">{formatArs(activeTotal)}</span>
                     </span>
                   </div>
 
@@ -395,7 +383,7 @@ export function CartDrawer() {
                     {priceMode === 'transfer' ? (
                       <>
                         <span className="tabular-nums font-medium text-accent-burgundy">
-                          Ahorrás {formatArs(transferSavings)} por transferencia
+                          Ahorrás {formatArs(transferSavings)}
                         </span>
                         <span className="tabular-nums text-[#5A5550]">
                           Lista {formatArs(listSubtotal)}
@@ -418,7 +406,7 @@ export function CartDrawer() {
                   href={whatsappCheckoutHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 whitespace-nowrap px-6 py-3.5 rounded-full glass-ink text-[13px] font-medium tracking-[0.04em] hover:bg-[#D90429] transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.97]"
+                  className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 text-center px-3 py-3.5 rounded-full glass-ink text-[13px] font-medium tracking-[0.04em] hover:bg-[#D90429] transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.97]"
                 >
                   <span>Finalizar pedido por WhatsApp</span>
                   <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={1.6} />

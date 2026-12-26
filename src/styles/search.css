@@ -35,6 +35,7 @@
   color: var(--ink-secondary);
 }
 .search-field:focus-within { color: var(--accent-burgundy); }
+.search-field:has(input:focus-visible) > svg { stroke-width: 2; }
 .search-field > svg { flex-shrink: 0; }
 .search-field input {
   width: 100%;
@@ -98,9 +99,11 @@
 .search-empty { font-size: .94rem; line-height: 1.6; color: var(--ink-secondary); padding: .3rem 0; }
 .search-empty button { min-height: 44px; color: var(--accent-burgundy); text-decoration: underline; text-underline-offset: 4px; }
 .search-all { min-height: 68px; margin-bottom: .5rem; font-size: .89rem; font-weight: 500; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .search-panel :is(button, a):hover { color: var(--accent-burgundy); }
-  .search-types button:hover img { transform: translateY(-3px); }
+  @media (prefers-reduced-motion: no-preference) {
+    .search-types button:hover img { transform: translateY(-3px); }
+  }
   .search-items a:hover { background: #62381a10; }
 }
 @media (max-width: 600px) {
@@ -117,6 +120,37 @@
   .search-all { min-height: 56px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .search-dialog[open] { animation: open-search 330ms var(--ease-out); }
-  @keyframes open-search { from { opacity: 0; transform: translateY(-12px); } }
+  .search-dialog {
+    opacity: 0;
+    transform: translateY(-6px) scale(.99);
+    transform-origin: top center;
+    transition:
+      opacity 220ms var(--ease-out),
+      transform 280ms var(--ease-out),
+      display 280ms allow-discrete,
+      overlay 280ms allow-discrete;
+  }
+  .search-dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .search-dialog::backdrop {
+    opacity: 0;
+    transition:
+      opacity 220ms var(--ease-out),
+      display 280ms allow-discrete,
+      overlay 280ms allow-discrete;
+  }
+  .search-dialog[open]::backdrop { opacity: 1; }
+  @starting-style {
+    .search-dialog[open] { opacity: 0; transform: translateY(-6px) scale(.99); }
+    .search-dialog[open]::backdrop { opacity: 0; }
+  }
+  .search-types, .search-items, .search-empty {
+    animation: search-content-in 200ms var(--ease-out) both;
+  }
+  @keyframes search-content-in {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 }

@@ -1,5 +1,5 @@
 import { GlassOptics } from '../components/ui/GlassOptics';
-import { Suspense, lazy, useEffect } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig, motion, useReducedMotion } from 'framer-motion';
 import { CartQuickCapsule } from '../components/CartQuickCapsule';
@@ -15,7 +15,6 @@ import {
   loadSearchOverlay,
   loadSobreChPage,
 } from '../lib/routePreload';
-import { scrollToSection } from '../lib/utils';
 import { HomePage } from '../pages/HomePage';
 
 const ColeccionPage = lazy(() =>
@@ -40,33 +39,11 @@ const SearchOverlay = lazy(() =>
 function ScrollManager() {
   const { pathname, hash } = useLocation();
 
-  useEffect(() => {
-    if (hash) {
-      const targetId = hash.slice(1);
-      let cancelled = false;
-      let timerId = 0;
-      const deadline = performance.now() + 1500;
-
-      const tryScroll = () => {
-        if (cancelled) return;
-        const el = document.getElementById(targetId);
-        if (el) {
-          scrollToSection(targetId);
-          return;
-        }
-        if (performance.now() < deadline) {
-          timerId = window.setTimeout(tryScroll, 50);
-        }
-      };
-
-      timerId = window.setTimeout(tryScroll, 60);
-      return () => {
-        cancelled = true;
-        window.clearTimeout(timerId);
-      };
-    }
-
-    window.scrollTo(0, 0);
+  // Run after the lazy page has mounted, before its first paint.
+  useLayoutEffect(() => {
+    const section = hash && hash !== '#catalogo' ? document.getElementById(hash.slice(1)) : null;
+    if (section) section.scrollIntoView({ block: 'start' });
+    else window.scrollTo(0, 0);
   }, [pathname, hash]);
 
   return null;
@@ -77,13 +54,14 @@ function AnimatedRoutes() {
   const prefersReduced = useReducedMotion();
 
   return (
-    <motion.div
-      key={location.pathname}
-      initial={prefersReduced ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.16, ease: 'easeOut' }}
-    >
-      <Suspense fallback={<div className="min-h-[70vh] bg-[#F6F4EF]" />}>
+    <Suspense fallback={<div className="min-h-[70vh] bg-[#F6F4EF]" />}>
+      <ScrollManager />
+      <motion.div
+        key={location.pathname}
+        initial={prefersReduced || location.pathname === '/' ? false : { opacity: .4 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: .24, ease: [0.23, 1, 0.32, 1] }}
+      >
         <Routes location={location}>
           <Route path="/" element={<HomePage />} />
           <Route path="/coleccion" element={<ColeccionPage />} />
@@ -92,8 +70,8 @@ function AnimatedRoutes() {
           <Route path="/retiros" element={<RetirosPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </Suspense>
-    </motion.div>
+      </motion.div>
+    </Suspense>
   );
 }
 
@@ -112,7 +90,6 @@ function AppShell() {
   return (
     <>
       <GlassOptics />
-      <ScrollManager />
       <TabTitleManager />
       <GlassNavbar />
       <main className="w-full min-h-svh bg-[#F6F4EF]">

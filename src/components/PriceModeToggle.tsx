@@ -32,7 +32,7 @@ export function PriceModeToggle({ priceMode, onChange }: PriceModeToggleProps) {
             className="absolute inset-0 rounded-full bg-[#121212]"
           />
         )}
-        <span className="relative z-10">Lista en 3 cuotas</span>
+        <span className="relative z-10">3 cuotas sin interés</span>
       </button>
 
       <button

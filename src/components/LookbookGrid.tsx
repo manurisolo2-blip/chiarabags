@@ -9,7 +9,7 @@ import {
   PRODUCTS,
   formatArs,
 } from '../data/products';
-import { FLUID_SPRING_SNAPPY, triggerHaptic } from '../utils/fluidPhysics';
+import { triggerHaptic } from '../utils/fluidPhysics';
 import { PriceModeToggle } from './PriceModeToggle';
 import { LiquidGlass } from './ui/liquid-glass';
 
@@ -43,9 +43,7 @@ export function LookbookGrid({
     if (!menuOpen) return;
 
     const activeIdx = Math.max(0, CATEGORIES.indexOf(activeCategory));
-    const timerId = window.setTimeout(() => {
-      optionRefs.current[activeIdx]?.focus();
-    }, 30);
+    optionRefs.current[activeIdx]?.focus({ preventScroll: true });
 
     const onPointerDown = (e: PointerEvent) => {
       if (!dropdownRef.current?.contains(e.target as Node)) {
@@ -64,7 +62,6 @@ export function LookbookGrid({
     window.addEventListener('keydown', onKeyDown);
 
     return () => {
-      window.clearTimeout(timerId);
       document.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('keydown', onKeyDown);
     };
@@ -72,7 +69,7 @@ export function LookbookGrid({
 
   const handleSelectCategory = (category: Category) => {
     triggerHaptic(8);
-    onCategoryChange(category);
+    if (category !== activeCategory) onCategoryChange(category);
     setMenuOpen(false);
     triggerRef.current?.focus();
   };
@@ -82,7 +79,10 @@ export function LookbookGrid({
     const focusedIdx = optionRefs.current.findIndex((el) => el === document.activeElement);
     const currentIdx = focusedIdx >= 0 ? focusedIdx : Math.max(0, CATEGORIES.indexOf(activeCategory));
 
-    if (e.key === 'ArrowDown') {
+    if (e.key === 'Tab') {
+      setMenuOpen(false);
+      triggerRef.current?.focus({ preventScroll: true });
+    } else if (e.key === 'ArrowDown') {
       e.preventDefault();
       optionRefs.current[(currentIdx + 1) % count]?.focus();
     } else if (e.key === 'ArrowUp') {
@@ -116,7 +116,7 @@ export function LookbookGrid({
   return (
     <section
       id="coleccion"
-      aria-label="Catálogo curado"
+      aria-label="Productos"
       className="max-w-[100rem] mx-auto w-full px-4 md:px-10 lg:px-12 scroll-mt-28 pb-24"
     >
       {/* Integrated non-sticky header controls */}
@@ -128,17 +128,20 @@ export function LookbookGrid({
             aria-label={`Filtrar por categoría: ${activeCategory} (${activeCount})`}
             aria-haspopup="listbox"
             aria-expanded={menuOpen}
-            aria-controls="category-filter-listbox"
+            aria-controls={menuOpen ? 'category-filter-listbox' : undefined}
+            onKeyDown={event => {
+              if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                setMenuOpen(true);
+              }
+            }}
             onClick={() => setMenuOpen((prev) => !prev)}
             className="min-h-[44px] min-w-0 w-full sm:w-auto sm:min-w-[210px] lg:min-w-[270px] justify-between inline-flex items-center gap-3 px-4 py-2 rounded-full liquid-glass text-[#121212] hover:bg-[#EAE4DC]/80 transition-[transform,color,background-color] duration-100 ease-out active:scale-[0.98] cursor-pointer"
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
               <SlidersHorizontal className="w-4 h-4 text-[#5A5550] shrink-0" strokeWidth={1.7} />
-              <span className="hidden sm:inline text-[11px] font-medium uppercase tracking-[0.12em] text-[#5A5550] shrink-0">
-                Filtrar:
-              </span>
               <span className="text-[13px] font-medium text-[#121212] truncate">
-                {activeCategory}
+                {activeCategory === 'Todas' ? 'Todas las categorías' : activeCategory}
               </span>
               <span className="tabular-nums text-xs text-[#5A5550] shrink-0">
                 ({activeCount})
@@ -179,11 +182,11 @@ export function LookbookGrid({
                 exit={
                   prefersReduced ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }
                 }
-                transition={prefersReduced ? { duration: 0.14 } : FLUID_SPRING_SNAPPY}
-                style={{ transformOrigin: 'top left' }}
-                className="absolute top-[calc(100%+0.5rem)] left-0 w-full sm:w-[300px] rounded-2xl shadow-[0_18px_42px_rgba(18,18,18,0.14)]"
+                transition={{ duration: prefersReduced ? 0 : .22, ease: [.23, 1, .32, 1] }}
+                style={{ transformOrigin: 'top center' }}
+                className="absolute top-[calc(100%+0.5rem)] left-0 w-full sm:w-[300px] rounded-2xl"
               >
-                <LiquidGlass variant="panel" tone="light" className="w-full rounded-2xl p-2">
+                <LiquidGlass variant="panel" tone="light" className="w-full rounded-2xl p-2 max-h-[50dvh] overflow-y-auto overscroll-contain">
                   {CATEGORIES.map((category, idx) => {
                     const isActive = activeCategory === category;
                     const count = getCategoryCount(category);
@@ -196,6 +199,7 @@ export function LookbookGrid({
                         }}
                         type="button"
                         role="option"
+                        tabIndex={-1}
                         aria-selected={isActive}
                         onClick={() => handleSelectCategory(category)}
                         className={`w-full min-h-[44px] px-3.5 py-2 rounded-xl flex items-center justify-between gap-3 text-left text-[13px] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#121212] ${
@@ -262,20 +266,16 @@ export function LookbookGrid({
           </div>
         </motion.div>
       ) : (
-        <div className={`grid grid-cols-2 gap-x-4 sm:gap-x-6 gap-y-10 md:gap-y-14 ${activeCategory === 'Todas' ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+        <div key={activeCategory} className={`catalog-results grid grid-cols-2 gap-x-4 sm:gap-x-6 gap-y-10 md:gap-y-14 ${activeCategory === 'Todas' ? 'lg:grid-cols-4' : filteredProducts.length === 1 ? 'max-w-[50rem]' : 'lg:grid-cols-3'}`}>
           {filteredProducts.map((product) => {
-            const featured = activeCategory === 'Todas' && product.slug === 'bandolera-nala';
+            const featured = filteredProducts.length === 1 || (activeCategory === 'Todas' && product.slug === 'bandolera-nala');
             const activePrice =
               priceMode === 'transfer' ? product.transferPrice : product.listPrice;
             const isFlipped = flippedIds.has(product.id);
 
             return (
-              <motion.article
+              <article
                 key={product.id}
-                initial={prefersReduced ? false : { opacity: 0, y: 9 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                 className={featured ? 'group min-w-0 col-span-2 lookbook-lead' : 'group min-w-0'}
               >
                 <div className="lookbook-frame relative bg-surface overflow-hidden aspect-[4/5]">
@@ -333,7 +333,7 @@ export function LookbookGrid({
                       <span className="text-xs font-medium text-ink-muted">
                         {product.brand}
                       </span>
-                      <span className="hidden sm:inline text-[11px] font-normal text-ink-muted">
+                      <span className="hidden xl:inline text-xs font-normal text-ink-muted">
                         {product.capacityTag}
                       </span>
                       {product.linkedVariantId && (
@@ -355,33 +355,19 @@ export function LookbookGrid({
                     </h2>
                   </div>
 
-                  <div className="shrink-0">
-                    <AnimatePresence mode="wait">
-                      <motion.div
-                        key={`${product.id}-${priceMode}`}
-                        initial={prefersReduced ? false : { opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={prefersReduced ? undefined : { opacity: 0, y: -4 }}
-                        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                      >
-                        <p className="tabular-nums text-sm sm:text-base md:text-lg font-semibold text-[#121212]">
-                          {formatArs(activePrice)}
-                          {priceMode === 'transfer' && <span className="block text-xs font-normal text-accent-burgundy">con transferencia</span>}
-                        </p>
-                        {priceMode === 'transfer' ? (
-                          <p className="tabular-nums text-xs text-[#48423D]">
-                            Lista {formatArs(product.listPrice)}
-                          </p>
-                        ) : (
-                          <p className="tabular-nums text-xs text-[#48423D]">
-                            3 × {formatArs(product.installmentAmount)} s/i
-                          </p>
-                        )}
-                      </motion.div>
-                    </AnimatePresence>
+                  <div className="shrink-0 tabular-nums">
+                    <p className={priceMode === 'transfer' ? 'text-accent-burgundy' : 'text-ink'}>
+                      <strong className="text-sm sm:text-base md:text-lg font-semibold">{formatArs(activePrice)}</strong>
+                      {priceMode === 'transfer' && <span className="sr-only"> con transferencia</span>}
+                    </p>
+                    <p className="text-xs text-[#48423D]">
+                      {priceMode === 'transfer'
+                        ? 'Lista ' + formatArs(product.listPrice)
+                        : '3 cuotas de ' + formatArs(product.installmentAmount)}
+                    </p>
                   </div>
                 </div>
-              </motion.article>
+              </article>
             );
           })}
         </div>

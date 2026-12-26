@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, Check, MessageCircle, ShoppingBag, X, ZoomIn } from 'lucide-react';
@@ -25,7 +26,8 @@ export function ProductDetailPage() {
   const isNala = product?.id === 'bandolera-nala';
   const { priceMode, setPriceMode, cartCount, addToCart, setCartOpen, setStickyBuyBarActive } = useStore();
 
-  const [zoomImage, setZoomImage] = useState<string | null>(null);
+  const zoomRef = useRef<HTMLDialogElement>(null);
+  const [magnified, setMagnified] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
   const [slide, setSlide] = useState<0 | 1>(0);
   const [ctaOutOfView, setCtaOutOfView] = useState(false);
@@ -36,7 +38,7 @@ export function ProductDetailPage() {
   const galleryRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setZoomImage(null);
+    zoomRef.current?.close();
     setJustAdded(false);
     setSlide(0);
     setCtaOutOfView(false);
@@ -53,11 +55,7 @@ export function ProductDetailPage() {
   }, [slug, setStickyBuyBarActive]);
 
   useEffect(() => {
-    if (!product) {
-      document.title = 'Pieza no encontrada · CH. Chiara Bags';
-      return;
-    }
-    document.title = `${product.name} · ${formatArs(product.transferPrice)} | CH. Chiara Bags`;
+    if (!product) return;
 
     const existing = document.getElementById('product-jsonld');
     if (existing) existing.remove();
@@ -127,13 +125,18 @@ export function ProductDetailPage() {
   }, [showStickyMobileBar, setStickyBuyBarActive]);
 
   useEffect(() => {
-    if (!zoomImage) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setZoomImage(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [zoomImage]);
+    const gallery = galleryRef.current;
+    if (!gallery) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio > .5) {
+          setSlide(entry.target === gallery.firstElementChild ? 0 : 1);
+        }
+      }
+    }, { root: gallery, threshold: .51 });
+    for (const photo of gallery.children) observer.observe(photo);
+    return () => observer.disconnect();
+  }, [slug]);
 
   if (!product) {
     return (
@@ -183,20 +186,47 @@ export function ProductDetailPage() {
   };
 
   const selectSlide = (idx: 0 | 1) => {
+    setMagnified(false);
     setSlide(idx);
     const el = galleryRef.current;
     if (!el) return;
     el.scrollTo({
       left: idx * el.clientWidth,
-      behavior: prefersReduced ? 'auto' : 'smooth',
+      behavior: prefersReduced || zoomRef.current?.open ? 'auto' : 'smooth',
     });
   };
 
-  const handleGalleryScroll = () => {
-    const el = galleryRef.current;
-    if (!el || el.clientWidth === 0) return;
-    const idx = el.scrollLeft >= el.clientWidth / 2 ? 1 : 0;
-    if (idx !== slide) setSlide(idx);
+  const openZoom = (index: 0 | 1) => {
+    setMagnified(false);
+    setSlide(index);
+    zoomRef.current?.showModal();
+  };
+
+  const toggleZoom = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const viewport = event.currentTarget;
+    const photo = viewport.querySelector('img');
+    if (!photo) return;
+
+    // Measure the visible frame, including any unfinished zoom from a rapid second tap.
+    const before = photo.getBoundingClientRect();
+    const bounds = viewport.getBoundingClientRect();
+    const x = event.detail ? event.clientX - bounds.left : bounds.width / 2;
+    const y = event.detail ? event.clientY - bounds.top : bounds.height / 2;
+    photo.getAnimations().forEach(animation => animation.cancel());
+    flushSync(() => setMagnified(!magnified));
+    viewport.scrollLeft = magnified ? 0 : x * 2 - viewport.clientWidth / 2;
+    viewport.scrollTop = magnified ? 0 : y * 2 - viewport.clientHeight / 2;
+    if (prefersReduced) return;
+
+    // Native scrolling owns the final position. Only the visual transition is animated.
+    const after = photo.getBoundingClientRect();
+    const dx = before.left - after.left;
+    const dy = before.top - after.top;
+    const scale = before.width / after.width;
+    photo.animate([
+      { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + scale + ')' },
+      { transform: 'none' },
+    ], { duration: magnified ? 240 : 310, easing: 'cubic-bezier(.23,1,.32,1)' });
   };
 
   const details = (
@@ -209,13 +239,13 @@ export function ProductDetailPage() {
       </div>
       <div>
         <dt className="text-sm font-semibold text-espresso">
-          Materialidad
+          Material
         </dt>
         <dd className="text-[#121212] mt-0.5">{product.material}</dd>
       </div>
       <div>
         <dt className="text-sm font-semibold text-espresso">
-          Correa &amp; uso
+          Correa y uso
         </dt>
         <dd className="text-[#121212] mt-0.5">{product.strap}</dd>
       </div>
@@ -237,7 +267,7 @@ export function ProductDetailPage() {
             className="editorial-link min-h-[44px] inline-flex items-center gap-2 whitespace-nowrap text-sm font-medium text-ink-muted hover:text-[#D90429] transition-colors"
           >
             <ArrowLeft className="w-4 h-4 shrink-0" strokeWidth={1.6} />
-            <span>Volver a Colección</span>
+            <span>Volver a la colección</span>
           </Link>
         </div>
 
@@ -245,12 +275,11 @@ export function ProductDetailPage() {
           <div className="relative min-w-0 w-full max-w-xl mx-auto lg:max-w-none lg:col-span-7 lg:sticky lg:top-28">
             <div
               ref={galleryRef}
-              onScroll={handleGalleryScroll}
               className={`flex overflow-x-auto no-scrollbar snap-x snap-mandatory bg-surface product-gallery ${isNala ? 'nala-gallery' : 'aspect-[4/5]'}`}
             >
               <button
                 type="button"
-                onClick={() => setZoomImage(product.studioImage)}
+                onClick={() => openZoom(0)}
                 aria-label={`Ampliar vista estudio de ${product.name}`}
                 tabIndex={slide === 0 ? 0 : -1}
                 className="shrink-0 w-full h-full snap-center cursor-zoom-in"
@@ -267,7 +296,7 @@ export function ProductDetailPage() {
 
               <button
                 type="button"
-                onClick={() => setZoomImage(product.lifestyleImage)}
+                onClick={() => openZoom(1)}
                 tabIndex={slide === 1 ? 0 : -1}
                 aria-label={`Ampliar vista en uso de ${product.name}`}
                 className="shrink-0 w-full h-full snap-center cursor-zoom-in"
@@ -284,27 +313,24 @@ export function ProductDetailPage() {
             </div>
 
             <div className="absolute inset-x-3 top-3 pointer-events-none flex items-center justify-between gap-3">
-              <div className="inline-flex items-center gap-0.5 liquid-glass rounded-full p-1 pointer-events-auto">
+              <div data-slide={slide} className="photo-switch liquid-glass pointer-events-auto">
                 {(['Estudio', 'En uso'] as const).map((label, idx) => (
                   <button
                     key={label}
                     type="button"
                     aria-pressed={slide === idx}
                     onClick={() => selectSlide(idx as 0 | 1)}
-                    className={`min-h-[44px] px-4 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer ${
-                      slide === idx
-                        ? 'glass-ink font-medium'
-                        : 'text-ink'
-                    }`}
+                    className="text-xs font-medium"
                   >
                     {label}
                   </button>
                 ))}
               </div>
 
-              <span aria-hidden="true" className="liquid-glass rounded-full size-11 grid place-items-center">
-                <ZoomIn size={19} strokeWidth={1.6} />
-              </span>
+              <button type="button" className="liquid-glass rounded-full size-11 grid place-items-center pointer-events-auto"
+                aria-label="Ampliar foto actual" onClick={() => openZoom(slide)}>
+                <ZoomIn aria-hidden size={19} strokeWidth={1.6} />
+              </button>
             </div>
           </div>
 
@@ -370,34 +396,32 @@ export function ProductDetailPage() {
 
 
             <div className="flex flex-col gap-3">
-              <button
-                ref={inlineCtaRef}
-                type="button"
-                onClick={handleAdd}
-                className="w-full min-h-[48px] inline-flex items-center justify-center gap-2.5 whitespace-nowrap px-6 py-4 rounded-full glass-ink text-sm font-medium tracking-[0.04em] hover:bg-[#D90429] transition-colors active:scale-[0.98] cursor-pointer"
-              >
-                {justAdded ? (
-                  <>
-                    <Check className="w-4 h-4 shrink-0" strokeWidth={1.8} />
-                    <span>Agregada a tu bolsa</span>
-                  </>
-                ) : (
-                  <>
-                    <ShoppingBag className="w-4 h-4 shrink-0" strokeWidth={1.6} />
-                    <span>Agregar a la bolsa</span>
-                  </>
-                )}
-              </button>
-
-              {justAdded && (
+              <div className="flex gap-2">
                 <button
+                  ref={inlineCtaRef}
                   type="button"
-                  onClick={() => setCartOpen(true)}
-                  className="w-full min-h-[44px] py-2 text-sm font-semibold text-accent-burgundy hover:underline cursor-pointer"
+                  onClick={handleAdd}
+                  className="flex-1 min-h-[52px] rounded-full glass-ink text-sm font-medium"
                 >
-                  Ir a revisar tu bolsa
+                  <span aria-live="polite" aria-atomic="true">
+                    <span key={justAdded ? 'added' : 'add'} className="purchase-label">
+                      {justAdded ? <Check aria-hidden size={17} /> : <ShoppingBag aria-hidden size={17} />}
+                      {justAdded ? 'Agregada a tu bolsa' : 'Agregar a la bolsa'}
+                    </span>
+                  </span>
                 </button>
-              )}
+                {cartCount > 0 && (
+                  <button
+                    type="button"
+                    aria-label={'Ver bolsa (' + cartCount + ')'}
+                    onClick={() => setCartOpen(true)}
+                    className="liquid-glass rounded-full inline-flex items-center justify-center gap-1.5 px-4 text-sm"
+                  >
+                    <ShoppingBag aria-hidden size={17} />
+                    <span key={cartCount} className="bag-value tabular-nums">{cartCount}</span>
+                  </button>
+                )}
+              </div>
 
               <a
                 href={buildWhatsAppLink(
@@ -540,37 +564,31 @@ export function ProductDetailPage() {
         )}
       </AnimatePresence>
 
-      <AnimatePresence>
-        {zoomImage && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setZoomImage(null)}
-            className="fixed inset-0 z-[80] bg-[#121212]/90 flex items-center justify-center p-4 md:p-10 cursor-zoom-out"
-          >
-            <button
-              type="button"
-              onClick={() => setZoomImage(null)}
-              aria-label="Cerrar vista ampliada"
-              className="absolute top-6 right-6 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full liquid-glass text-ink transition-colors cursor-pointer"
-            >
-              <X className="w-5 h-5" strokeWidth={1.6} />
-            </button>
-            <motion.img
-              initial={{ scale: 0.96, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.96, opacity: 0 }}
-              transition={{ type: 'spring', bounce: 0, duration: 0.3 }}
-              src={zoomImage}
-              alt={product.name}
-              className="max-h-[88svh] max-w-full object-contain bg-[#EAE4DC]"
-              onClick={(e) => e.stopPropagation()}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <dialog ref={zoomRef} className="photo-zoom" aria-label={product.name + ' en detalle'}
+        onClick={event => { if (event.target === event.currentTarget) zoomRef.current?.close(); }}
+        onKeyDown={event => {
+          if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+            event.preventDefault();
+            selectSlide(slide === 0 ? 1 : 0);
+          }
+        }}>
+        <button type="button" aria-label="Cerrar vista ampliada"
+          className="photo-close liquid-glass size-11 rounded-full grid place-items-center"
+          onClick={() => zoomRef.current?.close()}>
+          <X aria-hidden size={20} strokeWidth={1.6} />
+        </button>
+        <button type="button" className="photo-inspect"
+          aria-label={magnified ? 'Ver foto completa' : 'Acercar detalle'}
+          aria-pressed={magnified}
+          onClick={toggleZoom}>
+          <img key={slide} src={slide ? product.lifestyleImage : product.studioImage}
+            alt={product.name + (slide ? ' en uso' : ' en estudio')} width={750} height={1000} />
+        </button>
+        <button type="button" className="photo-toggle liquid-glass rounded-full px-5 text-sm min-h-11"
+          onClick={() => selectSlide(slide === 0 ? 1 : 0)}>
+          {slide ? 'Ver foto de estudio' : 'Ver en uso'}
+        </button>
+      </dialog>
     </>
   );
 }

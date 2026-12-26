@@ -31,35 +31,27 @@ export function PickupPoints() {
     <div id="retiros" className="w-full">
       <section
         aria-label="Logística y puntos de retiro"
-        className="w-full mx-auto max-w-[94rem] px-6 md:px-10 lg:px-12 pb-20 md:pb-28"
+        className="w-full mx-auto max-w-[94rem] px-6 md:px-10 lg:px-12 pb-14 md:pb-24"
       >
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-9 lg:gap-16 items-start">
           <div className="lg:col-span-5">
-            <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-accent-burgundy mb-4">
-              Entregas y financiación
-            </p>
-            <h1 className="display-heading text-4xl sm:text-5xl xl:text-6xl font-medium text-espresso mb-6">
-              Retiros en mano y envíos a todo el país
+            <h1 className="display-heading text-4xl sm:text-5xl xl:text-6xl font-medium text-espresso mb-5">
+              Retiros y envíos
             </h1>
-            <p className="text-[15px] text-[#5A5550] leading-relaxed max-w-md mb-8">
-              Coordinamos cada entrega de forma directa para que recibas tu cartera sin demoras y con
-              la modalidad de pago que te quede más cómoda.
+            <p className="text-base text-ink-muted leading-relaxed max-w-[41ch]">
+              Elegí dónde recibir tu cartera y coordiná la entrega con Chiara por WhatsApp.
             </p>
-
-            <div className="space-y-3 text-sm">
-              <p className="text-accent-burgundy font-semibold">
-                15% OFF abonando por transferencia bancaria
-              </p>
-              <p className="text-[#121212]">3 cuotas sin interés en todo el catálogo</p>
-            </div>
+            <p className="mt-5 text-sm leading-relaxed text-accent-burgundy max-w-[42ch]">
+              Tenés 15% de descuento por transferencia o 3 cuotas sin interés.
+            </p>
           </div>
 
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-12">
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-8 md:gap-y-12">
             {PICKUP_POINTS.map((point) => (
               <div key={point.city} className="space-y-2.5">
                 <div className="flex items-center gap-2 text-accent-burgundy">
                   <MapPin className="w-4 h-4 shrink-0" strokeWidth={1.7} />
-                  <span className="text-[11px] font-medium tracking-[0.14em] uppercase">
+                  <span className="text-sm font-medium">
                     {point.timing}
                   </span>
                 </div>
@@ -68,18 +60,18 @@ export function PickupPoints() {
               </div>
             ))}
 
-            <LiquidGlass variant="panel" tone="light" className="rounded-2xl p-6 space-y-2.5">
-              <div className="flex items-center gap-2 text-[#121212]">
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-2 text-accent-burgundy">
                 <Truck className="w-4 h-4 shrink-0" strokeWidth={1.6} />
-                <span className="text-[11px] font-medium tracking-[0.14em] uppercase">
+                <span className="text-sm font-medium">
                   Correo y encomienda
                 </span>
               </div>
               <h2 className="font-serif text-2xl text-[#121212]">Envíos a todo el país</h2>
               <p className="text-sm text-[#5A5550] leading-relaxed">
-                Despacho embalado con código de seguimiento hacia cualquier provincia de Argentina.
+                Te enviamos el código de seguimiento para que puedas consultar dónde está tu pedido.
               </p>
-            </LiquidGlass>
+            </div>
           </div>
         </div>
       </section>
@@ -88,20 +80,18 @@ export function PickupPoints() {
       <section
         id="pedido-especial"
         aria-label="Pedido Especial"
-        className="w-full bg-[#261A17] text-[#F6F4EF] py-20 md:py-28 px-6 md:px-10 lg:px-12"
+        className="scroll-mt-24 w-full bg-[#261A17] text-[#F6F4EF] py-14 md:py-24 px-5 md:px-10 lg:px-12"
       >
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
           <div className="lg:col-span-6">
             <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#E6D3CE] mb-4">
               Pedido especial
             </p>
             <h2 className="display-heading text-4xl sm:text-5xl md:text-[3.4rem] font-semibold text-[#F6F4EF] mb-6">
-              ¿Buscás algo en particular y no lo encontrás en la tienda?
+              ¿Buscás otro modelo?
             </h2>
             <p className="text-[15px] md:text-base text-[#E6D3CE]/90 leading-relaxed max-w-lg">
-              Contame qué tenés en mente y te ayudo a buscarlo. Trabajamos con catálogos completos de
-              Gabriana, Good Company, Cruz de la Rosa, Ruggeri Bags y Ona Saez, además de asesorarte
-              con medidas y opciones para regalar.
+              Contame qué tenés en mente. Puedo buscar opciones por color o tamaño y ayudarte a elegir un regalo.
             </p>
           </div>
 
@@ -114,7 +104,7 @@ export function PickupPoints() {
             <div>
               <label
                 htmlFor="concierge-model"
-                className="block text-[11px] font-medium tracking-[0.14em] uppercase text-[#E6D3CE] mb-2"
+                className="block text-sm font-medium text-[#E6D3CE] mb-2"
               >
                 ¿Qué modelo o estilo estás buscando?
               </label>
@@ -125,7 +115,7 @@ export function PickupPoints() {
                 value={modelIdea}
                 onChange={(e) => setModelIdea(e.target.value)}
                 placeholder="Ej. Bandolera mediana"
-                className="w-full rounded-xl border border-white/25 bg-[#F6F4EF]/10 px-4 py-3.5 text-base md:text-sm text-[#F6F4EF] placeholder:text-[#F6F4EF]/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6D3CE] focus:bg-[#F6F4EF]/15 transition-colors"
+                className="w-full rounded-xl border border-white/25 bg-[#F6F4EF]/10 px-4 py-3.5 text-base md:text-sm text-[#F6F4EF] placeholder:text-[#F6F4EF]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6D3CE] focus:bg-[#F6F4EF]/15 transition-colors"
               />
             </div>
 
@@ -133,7 +123,7 @@ export function PickupPoints() {
               <div>
                 <label
                   htmlFor="concierge-color"
-                  className="block text-[11px] font-medium tracking-[0.14em] uppercase text-[#E6D3CE] mb-2"
+                  className="block text-sm font-medium text-[#E6D3CE] mb-2"
                 >
                   Color o material
                 </label>
@@ -144,14 +134,14 @@ export function PickupPoints() {
                   value={colorOrSize}
                   onChange={(e) => setColorOrSize(e.target.value)}
                   placeholder="Ej. Suela"
-                  className="w-full rounded-xl border border-white/25 bg-[#F6F4EF]/10 px-4 py-3.5 text-base md:text-sm text-[#F6F4EF] placeholder:text-[#F6F4EF]/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6D3CE] focus:bg-[#F6F4EF]/15 transition-colors"
+                  className="w-full rounded-xl border border-white/25 bg-[#F6F4EF]/10 px-4 py-3.5 text-base md:text-sm text-[#F6F4EF] placeholder:text-[#F6F4EF]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6D3CE] focus:bg-[#F6F4EF]/15 transition-colors"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="concierge-budget"
-                  className="block text-[11px] font-medium tracking-[0.14em] uppercase text-[#E6D3CE] mb-2"
+                  className="block text-sm font-medium text-[#E6D3CE] mb-2"
                 >
                   Ocasión o presupuesto
                 </label>
@@ -162,7 +152,7 @@ export function PickupPoints() {
                   value={budgetNote}
                   onChange={(e) => setBudgetNote(e.target.value)}
                   placeholder="Ej. Para regalar"
-                  className="w-full rounded-xl border border-white/25 bg-[#F6F4EF]/10 px-4 py-3.5 text-base md:text-sm text-[#F6F4EF] placeholder:text-[#F6F4EF]/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6D3CE] focus:bg-[#F6F4EF]/15 transition-colors"
+                  className="w-full rounded-xl border border-white/25 bg-[#F6F4EF]/10 px-4 py-3.5 text-base md:text-sm text-[#F6F4EF] placeholder:text-[#F6F4EF]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6D3CE] focus:bg-[#F6F4EF]/15 transition-colors"
                 />
               </div>
             </div>
